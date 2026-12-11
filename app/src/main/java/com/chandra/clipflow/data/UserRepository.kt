@@ -22,6 +22,8 @@ class UserRepository(private val context: Context) {
     private val onboardedKey = booleanPreferencesKey("onboarded")
     private val profilesKey = stringPreferencesKey("profiles")
     private val introKey = booleanPreferencesKey("consent_intro_seen")
+    private val kindsKey = stringSetPreferencesKey("kinds")
+    private val tipsKey = booleanPreferencesKey("tips_dismissed")
 
     val favorites: Flow<Set<Long>> = context.userStore.data.map { p ->
         p[favKey].orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
@@ -41,6 +43,21 @@ class UserRepository(private val context: Context) {
     /** Whether the friendly "Ready to record?" sheet has been shown (it appears only until first use). */
     val consentIntroSeen: Flow<Boolean> = context.userStore.data.map { it[introKey] ?: false }
     suspend fun markConsentIntroSeen() { context.userStore.edit { it[introKey] = true } }
+
+    /** The "Before you record" checklist on the Record screen stays until the user taps "Got it". */
+    val tipsDismissed: Flow<Boolean> = context.userStore.data.map { it[tipsKey] ?: false }
+    suspend fun dismissTips() { context.userStore.edit { it[tipsKey] = true } }
+
+    /**
+     * Where each recording came from: absent = recorded, "TRIMMED" or "MERGED". Stored by MediaStore id as `id:KIND`
+     * (not in the file name, which the user can rename).
+     */
+    val kinds: Flow<Map<Long, String>> = context.userStore.data.map { p ->
+        p[kindsKey].orEmpty().mapNotNull { e -> e.split(":").takeIf { it.size == 2 }?.let { (id, k) -> id.toLongOrNull()?.let { it to k } } }.toMap()
+    }
+    suspend fun setKind(id: Long, kind: String) {
+        context.userStore.edit { p -> p[kindsKey] = p[kindsKey].orEmpty().filterNot { it.startsWith("$id:") }.toSet() + "$id:$kind" }
+    }
 
     /** Custom profiles, stored as one line per profile: `name|RES|FPS|bitrate|AUDIO`. */
     val profiles: Flow<List<Profile>> = context.userStore.data.map { p ->

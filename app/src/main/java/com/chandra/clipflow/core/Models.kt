@@ -11,6 +11,14 @@ enum class AudioMode(val label: String) { NONE("No audio"), MIC("Microphone") }
 
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
+/**
+ * UI typeface. All four named fonts are open-source (SIL Open Font License 1.1, from Google Fonts) and bundled
+ * in res/font, so they work offline and need no internet permission. SYSTEM = the device's default font.
+ */
+enum class AppFont(val displayName: String) {
+    SYSTEM("System"), INTER("Inter"), NUNITO("Nunito"), MONTSERRAT("Montserrat"), OPEN_SANS("Open Sans")
+}
+
 /** Immutable snapshot of user settings, handed to the engine when a session starts. */
 data class RecordingConfig(
     val resolution: Resolution = Resolution.FHD,
@@ -20,6 +28,7 @@ data class RecordingConfig(
     val countdownSeconds: Int = 3,
     val floatingControls: Boolean = true,
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    val font: AppFont = AppFont.SYSTEM,
     /** 0 = off. Recording stops itself after this many minutes. */
     val autoStopMinutes: Int = 0,
     /** Android 14+: skip the system's "Share one app" picker and capture the whole screen. */

@@ -34,6 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.chandra.clipflow.R
+import com.chandra.clipflow.ui.components.label
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,7 +56,7 @@ private val thumbCache = LruCache<Long, Bitmap>(60)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryScreen(vm: LibraryViewModel, onOpen: (Recording) -> Unit) {
+fun LibraryScreen(vm: LibraryViewModel, onOpen: (Recording) -> Unit, onTrim: (Recording) -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     LifecycleResumeEffect(Unit) { vm.refresh(); onPauseOrDispose {} }
     var searching by remember { mutableStateOf(false) }
@@ -65,46 +68,46 @@ fun LibraryScreen(vm: LibraryViewModel, onOpen: (Recording) -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Library", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text("Your recordings", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.lib_title), fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.lib_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (ui.totalCount > 0) IconButton({ searching = !searching; if (!searching) vm.setQuery("") }) {
-                Icon(if (searching) Icons.Rounded.Close else Icons.Rounded.Search, "Search")
+                Icon(if (searching) Icons.Rounded.Close else Icons.Rounded.Search, stringResource(R.string.lib_search))
             }
         }
 
         if (ui.totalCount > 0) {
             Text(
-                "${ui.totalCount} recording${if (ui.totalCount == 1) "" else "s"} · ${formatSize(ui.totalBytes)}",
+                stringResource(R.string.lib_summary, ui.totalCount, formatSize(ui.totalBytes)),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
             )
             if (searching || ui.query.isNotEmpty()) OutlinedTextField(
                 ui.query, vm::setQuery, Modifier.fillMaxWidth().padding(vertical = 8.dp), singleLine = true,
-                placeholder = { Text("Search recordings") },
+                placeholder = { Text(stringResource(R.string.lib_search)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 trailingIcon = { if (ui.query.isNotEmpty()) IconButton({ vm.setQuery("") }) { Icon(Icons.Rounded.Close, "Clear") } },
                 shape = RoundedCornerShape(50),
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 10.dp)) {
                 item {
-                    FilterChip(ui.favoritesOnly, vm::toggleFavoritesOnly, { Text("Favorites") },
+                    FilterChip(ui.favoritesOnly, vm::toggleFavoritesOnly, { Text(stringResource(R.string.fav_filter)) },
                         leadingIcon = { Icon(Icons.Rounded.Star, null, Modifier.size(16.dp)) })
                 }
-                items(Sort.entries) { s -> FilterChip(ui.sort == s, { vm.setSort(s) }, { Text(s.label) }) }
+                items(Sort.entries) { s -> FilterChip(ui.sort == s, { vm.setSort(s) }, { Text(s.label()) }) }
             }
         }
 
         when {
             ui.loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-            ui.totalCount == 0 -> EmptyState(Icons.Rounded.VideoLibrary, "No recordings yet", "Your captures will show up here.")
-            ui.items.isEmpty() -> EmptyState(Icons.Rounded.SearchOff, "Nothing matches", "Try a different search or clear the filters.")
+            ui.totalCount == 0 -> EmptyState(Icons.Rounded.VideoLibrary, stringResource(R.string.lib_empty_title), stringResource(R.string.lib_empty_body))
+            ui.items.isEmpty() -> EmptyState(Icons.Rounded.SearchOff, stringResource(R.string.lib_nomatch_title), stringResource(R.string.lib_nomatch_body))
             else -> LazyVerticalGrid(
                 GridCells.Adaptive(160.dp), contentPadding = PaddingValues(bottom = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(ui.items, key = { it.id }) { r ->
-                    RecordingCard(r, favorite = r.id in ui.favorites, onClick = { onOpen(r) }, onLongClick = { menuFor = r }, onFavorite = { vm.toggleFavorite(r) })
+                    RecordingCard(r, kind = ui.kinds[r.id], favorite = r.id in ui.favorites, onClick = { onOpen(r) }, onLongClick = { menuFor = r }, onFavorite = { vm.toggleFavorite(r) })
                 }
                 item(span = { GridItemSpan(maxLineSpan) }) { EndCard() }
             }
@@ -137,30 +140,31 @@ fun LibraryScreen(vm: LibraryViewModel, onOpen: (Recording) -> Unit) {
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-                ActionRow(Icons.Rounded.PlayArrow, "Play") { onOpen(r); menuFor = null }
-                ActionRow(if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (isFav) "Remove from favorites" else "Add to favorites", tint = if (isFav) Amber else null) { vm.toggleFavorite(r); menuFor = null }
-                ActionRow(Icons.Rounded.Share, "Share") { share(ctx, r); menuFor = null }
-                ActionRow(Icons.Rounded.Edit, "Rename") { renaming = r; menuFor = null }
+                ActionRow(Icons.Rounded.PlayArrow, stringResource(R.string.act_play)) { onOpen(r); menuFor = null }
+                ActionRow(if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder, stringResource(if (isFav) R.string.act_fav_remove else R.string.act_fav_add), tint = if (isFav) Amber else null) { vm.toggleFavorite(r); menuFor = null }
+                ActionRow(Icons.Rounded.ContentCut, stringResource(R.string.act_trim)) { onTrim(r); menuFor = null }
+                ActionRow(Icons.Rounded.Share, stringResource(R.string.act_share)) { share(ctx, r); menuFor = null }
+                ActionRow(Icons.Rounded.Edit, stringResource(R.string.act_rename)) { renaming = r; menuFor = null }
                 HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-                ActionRow(Icons.Rounded.Delete, "Delete", destructive = true) { deleting = r; menuFor = null }
+                ActionRow(Icons.Rounded.Delete, stringResource(R.string.act_delete), destructive = true) { deleting = r; menuFor = null }
             }
         }
     }
     renaming?.let { r ->
         var text by remember(r.id) { mutableStateOf(r.name.removeSuffix(".mp4")) }
         AlertDialog(
-            onDismissRequest = { renaming = null }, title = { Text("Rename") },
+            onDismissRequest = { renaming = null }, title = { Text(stringResource(R.string.dlg_rename)) },
             text = { OutlinedTextField(text, { text = it }, singleLine = true) },
-            confirmButton = { TextButton(onClick = { if (text.isNotBlank()) vm.rename(r, text); renaming = null }) { Text("Save") } },
-            dismissButton = { TextButton(onClick = { renaming = null }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { if (text.isNotBlank()) vm.rename(r, text); renaming = null }) { Text(stringResource(R.string.dlg_save)) } },
+            dismissButton = { TextButton(onClick = { renaming = null }) { Text(stringResource(R.string.dlg_cancel)) } },
         )
     }
     deleting?.let { r ->
         AlertDialog(
-            onDismissRequest = { deleting = null }, title = { Text("Delete recording?") },
-            text = { Text("${r.name} will be permanently removed.") },
-            confirmButton = { TextButton(onClick = { vm.delete(r); deleting = null }) { Text("Delete", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
+            onDismissRequest = { deleting = null }, title = { Text(stringResource(R.string.dlg_delete_title)) },
+            text = { Text(stringResource(R.string.dlg_delete_body, r.name)) },
+            confirmButton = { TextButton(onClick = { vm.delete(r); deleting = null }) { Text(stringResource(R.string.dlg_delete), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.dlg_cancel)) } },
         )
     }
 }
@@ -195,7 +199,7 @@ private fun ActionRow(icon: ImageVector, label: String, destructive: Boolean = f
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RecordingCard(r: Recording, favorite: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, onFavorite: () -> Unit) {
+private fun RecordingCard(r: Recording, kind: String?, favorite: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, onFavorite: () -> Unit) {
     Surface(
         Modifier.clip(RoundedCornerShape(20.dp)).combinedClickable(onClick = onClick, onLongClick = onLongClick),
         color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 2.dp,
@@ -203,6 +207,7 @@ private fun RecordingCard(r: Recording, favorite: Boolean, onClick: () -> Unit, 
         Column {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
                 Thumb(r)
+                com.chandra.clipflow.ui.components.KindBadge(kind, Modifier.align(Alignment.TopStart).padding(8.dp))
                 Box(
                     Modifier.align(Alignment.Center).size(40.dp).clip(CircleShape).background(Color(0x66000000)),
                     contentAlignment = Alignment.Center,
@@ -216,7 +221,7 @@ private fun RecordingCard(r: Recording, favorite: Boolean, onClick: () -> Unit, 
                     Modifier.align(Alignment.TopEnd).padding(6.dp).size(32.dp).clip(CircleShape).background(Color(0x80000000)).clickable(onClick = onFavorite),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(if (favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (favorite) "Unfavorite" else "Favorite", Modifier.size(20.dp), tint = if (favorite) Amber else Color.White)
+                    Icon(if (favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder, stringResource(R.string.fav_filter), Modifier.size(20.dp), tint = if (favorite) Amber else Color.White)
                 }
             }
             Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -224,7 +229,7 @@ private fun RecordingCard(r: Recording, favorite: Boolean, onClick: () -> Unit, 
                     Text(r.name.removeSuffix(".mp4"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     Text("${minOf(r.width, r.height)}p · ${formatSize(r.sizeBytes)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton(onClick = onLongClick, Modifier.size(36.dp)) { Icon(Icons.Rounded.MoreVert, "More options", Modifier.size(20.dp)) }
+                IconButton(onClick = onLongClick, Modifier.size(36.dp)) { Icon(Icons.Rounded.MoreVert, null, Modifier.size(20.dp)) }
             }
         }
     }
@@ -237,8 +242,8 @@ private fun EndCard() {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Icon(Icons.Rounded.Movie, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
             Column {
-                Text("No more recordings", fontWeight = FontWeight.SemiBold)
-                Text("Start recording to see your videos here!", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.lib_end_title), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.lib_end_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

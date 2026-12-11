@@ -67,6 +67,26 @@ class RecordingsRepository(private val context: Context) {
         context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
     }
 
+    /** Saves a trimmed COPY of [r] (original untouched). Returns false if the cut failed; the partial file is removed. */
+    suspend fun trim(r: Recording, startMs: Long, endMs: Long, name: String, onCreated: suspend (Long) -> Unit = {}): Boolean = withContext(Dispatchers.IO) {
+        val dst = createPending(fileName(name, "${r.name.removeSuffix(".mp4")}_trim")) ?: return@withContext false
+        if (VideoTrimmer.trim(context, r.uri, dst, startMs, endMs)) { publish(dst); onCreated(ContentUris.parseId(dst)); true } else { discard(dst); false }
+    }
+
+    /** Joins [items] in the given order into one new file. The sources are untouched. */
+    suspend fun merge(items: List<Recording>, name: String, onCreated: suspend (Long) -> Unit = {}): MergeResult = withContext(Dispatchers.IO) {
+        val dst = createPending(fileName(name, "ClipFlow_merged")) ?: return@withContext MergeResult.FAILED
+        val r = VideoMerger.merge(context, items.map { it.uri }, dst)
+        if (r == MergeResult.OK) { publish(dst); onCreated(ContentUris.parseId(dst)) } else discard(dst)
+        r
+    }
+
+    /** User-typed name -> safe file name (no path characters); blank falls back to [fallback]. MediaStore adds " (1)" if it exists. */
+    private fun fileName(input: String, fallback: String): String {
+        val clean = input.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_").removeSuffix(".mp4").take(80)
+        return (clean.ifBlank { fallback }) + ".mp4"
+    }
+
     fun discard(uri: Uri) { runCatching { context.contentResolver.delete(uri, null, null) } }
 
     suspend fun rename(r: Recording, newName: String) = withContext(Dispatchers.IO) {

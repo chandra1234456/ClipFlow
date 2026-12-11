@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.runtime.remember
+import com.chandra.clipflow.core.AppFont
 import com.chandra.clipflow.core.ThemeMode
 
 // Fixed brand palette (not dynamic color): purple UI accent, red kept for the record affordance.
@@ -32,9 +34,9 @@ private val Light = lightColorScheme(
 )
 
 @Composable
-fun ClipFlowTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+fun ClipFlowTheme(mode: ThemeMode = ThemeMode.SYSTEM, font: AppFont = AppFont.SYSTEM, content: @Composable () -> Unit) {
     val dark = when (mode) { ThemeMode.DARK -> true; ThemeMode.LIGHT -> false; ThemeMode.SYSTEM -> isSystemInDarkTheme() }
-    MaterialTheme(colorScheme = if (dark) Dark else Light, typography = Typography, content = content)
+    MaterialTheme(colorScheme = if (dark) Dark else Light, typography = remember(font) { typographyFor(font) }, content = content)
 }
 
 /** The soft lavender wash behind every screen (deep indigo-to-ink in dark mode). */

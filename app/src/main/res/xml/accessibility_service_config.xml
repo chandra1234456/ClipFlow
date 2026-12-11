@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Used ONLY to take a screenshot when the user taps the camera button on the recording pill.
+  No event types are declared (the attribute is omitted, which means none) and no window content is retrieved.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canTakeScreenshot="true"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/shot_service_desc"
+    android:notificationTimeout="100" />

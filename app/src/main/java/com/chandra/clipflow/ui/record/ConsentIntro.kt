@@ -20,6 +20,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.chandra.clipflow.R
+import com.chandra.clipflow.ui.components.label
 import com.chandra.clipflow.core.AudioMode
 import com.chandra.clipflow.core.RecordingConfig
 import com.chandra.clipflow.ui.theme.Rec
@@ -45,21 +48,21 @@ fun ConsentIntro(config: RecordingConfig, onContinue: () -> Unit, onCancel: () -
                 Box(Modifier.size(56.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Rec, RecDeep))), contentAlignment = Alignment.Center) {
                     androidx.compose.material3.Icon(Icons.Rounded.FiberManualRecord, null, Modifier.size(30.dp), tint = Color.White)
                 }
-                Text("Ready to record?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.ready_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                     Text(
-                        "${config.resolution.label} · ${config.fps.value} fps · ${if (config.audio == AudioMode.MIC) "Microphone" else "No audio"}",
+                        "${config.resolution.label} · ${config.fps.value} fps · ${config.audio.label()}",
                         Modifier.padding(horizontal = 14.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Tip(Icons.Rounded.Visibility, "Android will ask you to confirm. Everything on screen is recorded, including notifications, so consider Do Not Disturb.")
-                    Tip(Icons.Rounded.NotificationsActive, "Pause or stop any time from the notification, the floating pill or the Quick Settings tile.")
-                    Tip(Icons.Rounded.Lock, "Your video stays on this phone in Movies/ClipFlow. Nothing is uploaded.")
+                    Tip(Icons.Rounded.Visibility, stringResource(R.string.intro_tip1))
+                    Tip(Icons.Rounded.NotificationsActive, stringResource(R.string.intro_tip2))
+                    Tip(Icons.Rounded.Lock, stringResource(R.string.intro_tip3))
                 }
-                Button(onContinue, Modifier.fillMaxWidth().height(52.dp)) { Text("Continue", fontWeight = FontWeight.Bold) }
-                TextButton(onCancel) { Text("Not now") }
+                Button(onContinue, Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.continue_btn), fontWeight = FontWeight.Bold) }
+                TextButton(onCancel) { Text(stringResource(R.string.not_now)) }
             }
         }
     }

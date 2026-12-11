@@ -15,8 +15,9 @@
 </div>
 
 ClipFlow records your screen with one tap, with microphone narration, a countdown, and controls you can reach from the
-notification, a floating pill, or the Quick Settings tile. Recordings stay on your device. The free plan has **no
-watermark and no time limit**; **Premium** adds 2K/4K, 60 fps and a higher bitrate.
+notification, a floating pill, the Quick Settings tile, a home-screen widget or an app shortcut. Recordings stay on your
+device, there is **no watermark and no time limit**, and you can trim and merge clips, in six languages. All features are
+currently unlocked; a Free/Premium split is built in but switched off (see [Monetisation](#monetisation)).
 
 ## Screenshots
 
@@ -34,10 +35,15 @@ watermark and no time limit**; **Premium** adds 2K/4K, 60 fps and a higher bitra
 </table>
 
 > Dark theme shown. The app also has a light theme and follows the system setting by default.
+> Screenshots were captured on a physical Android device and predate the Edit tab, the intro pages, the Language and Font
+> cards and the tutorial screen; refresh them after the next build.
 > Captured on a physical Android device. The Library shot is the empty state; the Player shot is playing back a clip recorded
 > with ClipFlow itself.
 
 ## Features
+
+> The Free and Premium columns describe the built-in plan split. While `Monetization.ENABLED = false` (the current state),
+> every user gets the Premium column.
 
 | Feature | Free | Premium |
 |---|:---:|:---:|
@@ -56,13 +62,21 @@ watermark and no time limit**; **Premium** adds 2K/4K, 60 fps and a higher bitra
 | Library: thumbnails, search, sort, favorites, rename, delete, share | ✅ | ✅ |
 | In-app video player with seek and ±10 s skip | ✅ | ✅ |
 | Dark / light / system theme, adaptive phone and tablet layout | ✅ | ✅ |
+| **Trim** (Edit tab): cut start/end, saves a copy, original kept | ✅ | ✅ |
+| **Merge** several clips into one, in the order you tap them (Edit tab) | ✅ | ✅ |
+| **Home-screen widget** and **long-press app shortcut** to start recording | ✅ | ✅ |
+| **Screenshot button** on the floating pill (opt-in accessibility service) | ✅ | ✅ |
+| **Languages:** English, Hindi, Telugu, Kannada, Tamil, Malayalam | ✅ | ✅ |
+| **Fonts:** System, Inter, Nunito, Montserrat, Open Sans (bundled, open-source) | ✅ | ✅ |
+| **Before you record** checklist (permissions, protected-app and Do-Not-Disturb tips) | ✅ | ✅ |
+| **How to use** guide with feature list and a bundled sample tutorial video | ✅ | ✅ |
 | Battery-optimization guidance | ✅ | ✅ |
 
 \* Device-dependent: the phone's hardware encoder decides what is actually available.
 
 ### Roadmap (not built yet)
-Internal audio (`AudioPlaybackCapture` with a MediaCodec engine), facecam overlay (Camera2), touch indicators, screenshot
-during recording, video trim/editor, biometric-locked private library, scheduled recording, cloud backup, real Play Billing.
+Internal audio (`AudioPlaybackCapture` with a MediaCodec engine), facecam overlay (Camera2), touch indicators,
+re-encoding editor (speed, crop, merging clips of different sizes), biometric-locked private library, scheduled recording, cloud backup, real Play Billing.
 
 ### Known Android limits
 Protected apps (banking, DRM video) record as black · no screen-off recording · the floating pill is captured in the video
@@ -136,6 +150,10 @@ Debug builds include a **Debug: Premium plan** switch on the paywall so you can 
 
 ## Monetisation
 
+> **Current state: everything is unlocked.** `Monetization.ENABLED = false` in `core/Plan.kt` gives every user the full
+> feature set and hides all Pro/Premium labels, locks, the paywall entry and upgrade buttons. Set it to `true` to bring back
+> the Free/Premium split described below (the paywall, plan gates and billing seam are all still in the code).
+
 - `core/Plan.kt` defines `Plan`, `Limits`, the `allows(...)` checks and the paywall comparison table.
 - `data/EntitlementRepository.kt` holds the plan and talks to a `BillingGateway`.
 - Today `DebugBilling` grants Premium only in debuggable builds and refuses in release builds. Paywall prices (INR) are placeholders.
@@ -164,6 +182,10 @@ app/src/main/java/com/chandra/clipflow/
 docs/         ARCHITECTURE, PLAY_STORE_CHECKLIST, PRIVACY_POLICY, screenshots, store assets
 ```
 
+## Third-party assets
+
+Fonts: Inter, Nunito, Montserrat and Open Sans, SIL Open Font License 1.1. See [docs/licenses/FONTS.md](docs/licenses/FONTS.md).
+
 ## Permissions
 
 | Permission | Why |
@@ -172,6 +194,7 @@ docs/         ARCHITECTURE, PLAY_STORE_CHECKLIST, PRIVACY_POLICY, screenshots, s
 | `RECORD_AUDIO` | Optional microphone narration |
 | `POST_NOTIFICATIONS` (Android 13+) | Recording status notification with Pause and Stop |
 | `SYSTEM_ALERT_WINDOW` | Optional floating control pill |
+| Accessibility service (`BIND_ACCESSIBILITY_SERVICE`), opt-in | Only to take the screenshot the user asks for. No events subscribed, no screen content read |
 
 No storage permission is needed: videos are saved through MediaStore.
 

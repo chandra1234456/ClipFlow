@@ -47,6 +47,8 @@ class RecorderService : Service() {
     private var resumedAt = 0L
     private var paused = false
 
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(com.chandra.clipflow.core.AppLocale.wrap(base))
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -78,11 +80,11 @@ class RecorderService : Service() {
             // Enforce the plan again here: the UI clamps too, but the service is the last line of defence.
             val config = container.settings.current().clampTo(container.entitlements.current())
             // startForeground MUST precede getMediaProjection on Android 14+.
-            goForeground(config, "Starting…", 0)
+            goForeground(config, getString(R.string.get_ready), 0)
 
             for (i in config.countdownSeconds downTo 1) {
                 container.publish(RecorderState.Countdown(i))
-                updateNotification("Starting in $i…", false)
+                updateNotification(getString(R.string.notif_starting, i), false)
                 delay(1000)
             }
 
@@ -119,7 +121,7 @@ class RecorderService : Service() {
                 finish("Stopped: storage almost full. Your recording was saved."); return
             }
             container.publish(if (paused) RecorderState.Paused(elapsed) else RecorderState.Recording(elapsed))
-            updateNotification(formatTime(elapsed) + if (paused) " · Paused" else "", paused)
+            updateNotification(formatTime(elapsed) + if (paused) " · " + getString(R.string.notif_paused) else "", paused)
             delay(500)
         }
     }
@@ -183,14 +185,14 @@ class RecorderService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val b = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("ClipFlow is recording")
+            .setContentTitle(getString(R.string.notif_title))
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
-        if (isPaused) b.addAction(0, "Resume", action(ACTION_RESUME)) else b.addAction(0, "Pause", action(ACTION_PAUSE))
-        b.addAction(0, "Stop", action(ACTION_STOP))
+        if (isPaused) b.addAction(0, getString(R.string.resume), action(ACTION_RESUME)) else b.addAction(0, getString(R.string.pause), action(ACTION_PAUSE))
+        b.addAction(0, getString(R.string.stop), action(ACTION_STOP))
         return b.build()
     }
 

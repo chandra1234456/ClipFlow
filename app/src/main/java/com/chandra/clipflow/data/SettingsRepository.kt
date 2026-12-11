@@ -23,6 +23,7 @@ class SettingsRepository(private val context: Context) {
         val countdown = intPreferencesKey("countdown")
         val floating = booleanPreferencesKey("floating")
         val theme = stringPreferencesKey("theme")
+        val font = stringPreferencesKey("font")
         val autoStop = intPreferencesKey("autostop")
         val entireScreen = booleanPreferencesKey("entire_screen")
     }
@@ -41,6 +42,7 @@ class SettingsRepository(private val context: Context) {
             p[K.countdown] = n.countdownSeconds
             p[K.floating] = n.floatingControls
             p[K.theme] = n.theme.name
+            p[K.font] = n.font.name
             p[K.autoStop] = n.autoStopMinutes
             p[K.entireScreen] = n.entireScreenOnly
         }
@@ -56,6 +58,7 @@ class SettingsRepository(private val context: Context) {
             countdownSeconds = this[K.countdown] ?: d.countdownSeconds,
             floatingControls = this[K.floating] ?: d.floatingControls,
             theme = enumOr(this[K.theme], d.theme),
+            font = enumOr(this[K.font], d.font),
             autoStopMinutes = this[K.autoStop] ?: d.autoStopMinutes,
             entireScreenOnly = this[K.entireScreen] ?: d.entireScreenOnly,
         )

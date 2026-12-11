@@ -12,6 +12,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.chandra.clipflow.R
+import com.chandra.clipflow.ui.howto.HowToScreen
+import com.chandra.clipflow.ui.trim.EditScreen
+import com.chandra.clipflow.ui.trim.TrimScreen
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,10 +35,11 @@ import com.chandra.clipflow.ui.record.RecordScreen
 import com.chandra.clipflow.ui.settings.SettingsScreen
 import com.chandra.clipflow.ui.theme.appBackgroundBrush
 
-private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
-    Record("record", "Record", Icons.Rounded.FiberManualRecord),
-    Library("library", "Library", Icons.Rounded.VideoLibrary),
-    Settings("settings", "Settings", Icons.Rounded.Tune),
+private enum class Tab(val route: String, val label: Int, val icon: ImageVector) {
+    Record("record", R.string.nav_record, Icons.Rounded.FiberManualRecord),
+    Library("library", R.string.nav_library, Icons.Rounded.VideoLibrary),
+    Edit("edit", R.string.nav_edit, Icons.Rounded.ContentCut),
+    Settings("settings", R.string.nav_settings, Icons.Rounded.Tune),
 }
 
 private const val PAYWALL = "paywall"
@@ -85,7 +91,7 @@ private fun AppScaffold(factory: VmFactory, vm: AppViewModel) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(
                         selected = selected(t), onClick = { go(t) },
-                        icon = { Icon(t.icon, t.label) }, label = { Text(t.label) },
+                        icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label), maxLines = 1) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -102,7 +108,7 @@ private fun AppScaffold(factory: VmFactory, vm: AppViewModel) {
                 Tab.entries.forEach { t ->
                     NavigationRailItem(
                         selected = selected(t), onClick = { go(t) },
-                        icon = { Icon(t.icon, t.label) }, label = { Text(t.label) },
+                        icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label), maxLines = 1) },
                         colors = NavigationRailItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -116,9 +122,19 @@ private fun AppScaffold(factory: VmFactory, vm: AppViewModel) {
                 NavHost(nav, startDestination = Tab.Record.route, modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxHeight()) {
                     composable(Tab.Record.route) { RecordScreen(vm, onOpenLibrary = { go(Tab.Library) }, onUpgrade = { upgrade() }) }
                     composable(Tab.Library.route) {
-                        LibraryScreen(androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)) { nav.navigate("player/${it.id}") }
+                        LibraryScreen(
+                            androidx.lifecycle.viewmodel.compose.viewModel(factory = factory),
+                            onOpen = { nav.navigate("player/${it.id}") }, onTrim = { nav.navigate("trim/${it.id}") },
+                        )
                     }
-                    composable(Tab.Settings.route) { SettingsScreen(vm, onUpgrade = { upgrade() }, onOpenLegal = { nav.navigate("legal/${it.route}") }) }
+                    composable(Tab.Edit.route) {
+                        EditScreen(androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)) { nav.navigate("trim/${it.id}") }
+                    }
+                    composable("trim/{id}", listOf(navArgument("id") { type = NavType.LongType })) {
+                        TrimScreen(it.arguments!!.getLong("id"), androidx.lifecycle.viewmodel.compose.viewModel(factory = factory), onBack = { nav.popBackStack() })
+                    }
+                    composable("howto") { HowToScreen(onBack = { nav.popBackStack() }) }
+                    composable(Tab.Settings.route) { SettingsScreen(vm, onUpgrade = { upgrade() }, onOpenLegal = { nav.navigate("legal/${it.route}") }, onHowTo = { nav.navigate("howto") }) }
                     composable("legal/{doc}") { LegalScreen(LegalDoc.fromRoute(it.arguments?.getString("doc")), onBack = { nav.popBackStack() }) }
                     composable(PAYWALL) { PaywallScreen(vm, onBack = { nav.popBackStack() }, onOpenLegal = { nav.navigate("legal/${it.route}") }) }
                     composable("player/{id}", listOf(navArgument("id") { type = NavType.LongType })) {

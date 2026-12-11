@@ -15,16 +15,20 @@ have internet access, does not collect personal data, and has no ads or analytic
 | Microphone (only if enabled) | To add narration | Saved inside your video file |
 | Notifications | To show recording status and Stop/Pause | Stays on device |
 | Display over other apps (optional) | To show floating controls | Stays on device |
+| Accessibility service (optional, off by default) | Only to take a screenshot when you tap the camera button on the recording pill. It reads and stores no other screen content | Screenshot saved to Pictures/ClipFlow |
 
 ## Data we collect
 None. We do not collect, transmit, sell or share personal data.
 
 ## Data stored on your device
-Your recordings, your settings (quality, theme, etc.), favorites and any presets you create. Uninstalling the app removes
-settings and presets; recordings stay in your Movies/ClipFlow folder until you delete them.
+Your recordings and trimmed or merged copies (Movies/ClipFlow), screenshots (Pictures/ClipFlow), and your settings (quality,
+theme, language, font), favorites and "recorded / trimmed / merged" tags. Uninstalling the app removes settings and tags;
+videos and screenshots stay in their folders until you delete them.
 
 ## Purchases
-If you buy Premium, the payment is processed by Google Play. We receive only whether your purchase is active. We never see your payment details.
+ClipFlow is currently free with all features unlocked. If paid features are added later, payment will be processed by Google
+Play; we would receive only whether a purchase is active and never see your payment details. Update this section and the
+Play Data safety form before enabling purchases.
 
 ## Your responsibility
 Screen content can include other people's information (messages, calls, faces). Make sure you have permission to record and

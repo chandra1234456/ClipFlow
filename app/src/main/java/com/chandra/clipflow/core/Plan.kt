@@ -11,6 +11,13 @@ package com.chandra.clipflow.core
  */
 enum class Plan { FREE, PREMIUM }
 
+/**
+ * Master switch for monetisation. While false the app behaves as fully unlocked: every user gets [Plan.PREMIUM] limits
+ * and every Pro/Premium label, lock, paywall entry and upgrade button is hidden. The paywall, billing seam and plan
+ * gates stay in the code, so turning this on later brings the whole free/paid experience back with no other changes.
+ */
+object Monetization { const val ENABLED = false }
+
 /** Numeric limits per plan. Change here and every gate + the paywall table follow. */
 object Limits {
     val FREE_MAX_RESOLUTION = Resolution.FHD

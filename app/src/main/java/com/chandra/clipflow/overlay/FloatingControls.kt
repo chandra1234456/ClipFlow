@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Icon
@@ -33,6 +34,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.chandra.clipflow.core.RecorderState
 import com.chandra.clipflow.service.RecorderService
+import com.chandra.clipflow.service.ScreenshotService
 import kotlinx.coroutines.flow.StateFlow
 
 /** Draggable pill drawn over other apps via WindowManager. Needs SYSTEM_ALERT_WINDOW. */
@@ -97,6 +99,7 @@ class FloatingControls private constructor(
                 CircleButton(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause) {
                     RecorderService.command(ctx, if (paused) RecorderService.ACTION_RESUME else RecorderService.ACTION_PAUSE)
                 }
+                CircleButton(Icons.Rounded.PhotoCamera) { screenshot() }
                 CircleButton(Icons.Rounded.Stop, Color(0xFFFF3B4E)) {
                     RecorderService.command(ctx, RecorderService.ACTION_STOP)
                 }
@@ -109,6 +112,13 @@ class FloatingControls private constructor(
         Box(Modifier.size(32.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
         }
+    }
+
+    /** Hides the pill for a moment so it is not in the screenshot, then asks the accessibility service to capture. */
+    private fun screenshot() {
+        view.visibility = android.view.View.INVISIBLE
+        view.postDelayed({ ScreenshotService.requestCapture(ctx) }, 250)
+        view.postDelayed({ view.visibility = android.view.View.VISIBLE }, 900)
     }
 
     fun dismiss() {

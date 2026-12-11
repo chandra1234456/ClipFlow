@@ -21,9 +21,9 @@ private class Section(val heading: String, val body: String)
 
 private val privacy = listOf(
     Section("Summary", "ClipFlow records your screen and, if you choose, your microphone. Recordings never leave your device. The app has no internet access, collects no personal data, and contains no ads or analytics."),
-    Section("What the app accesses", "• Screen content, only after you approve Android's capture dialog, to create the video you asked for.\n• Microphone, only if you enable it, to add narration.\n• Notifications, to show recording status with Pause and Stop.\n• Display over other apps (optional), to show floating controls."),
-    Section("Where your data is stored", "Recordings are saved on your device in Movies/ClipFlow. Settings and favorites are stored privately inside the app. None of it is uploaded, sold or shared."),
-    Section("Purchases", "If you buy Premium, Google Play processes the payment. ClipFlow only learns whether your purchase is active. We never see your payment details."),
+    Section("What the app accesses", "• Screen content, only after you approve Android's capture dialog, to create the video you asked for.\n• Microphone, only if you enable it, to add narration.\n• Notifications, to show recording status with Pause and Stop.\n• Display over other apps (optional), to show floating controls.\n• Accessibility service (optional, off until you turn it on), used only when you tap the camera button on the recording pill, to take a screenshot. It does not read, store or send anything on your screen."),
+    Section("Where your data is stored", "Recordings are saved on your device in Movies/ClipFlow, and screenshots in Pictures/ClipFlow. Trimmed and merged videos are new copies saved next to the originals. Settings (quality, theme, language, font) and favorites are stored privately inside the app. None of it is uploaded, sold or shared. Uninstalling the app removes its settings; your videos and screenshots stay until you delete them."),
+    Section("Purchases", "ClipFlow is currently free with all features unlocked. If paid features are added later, Google Play will process the payment and ClipFlow will only learn whether a purchase is active. We will never see your payment details."),
     Section("Your responsibility", "Screen content can include other people's information, such as messages or faces. Make sure you have permission to record and share it, and follow your local laws."),
     Section("Children", "ClipFlow is not directed at children under 13."),
     Section("Contact", "Questions about privacy: ${AppLinks.FEEDBACK_EMAIL}"),
@@ -33,7 +33,8 @@ private val terms = listOf(
     Section("Acceptance", "By using ClipFlow you agree to these terms. If you do not agree, please do not use the app."),
     Section("License", "You get a personal, non-exclusive, non-transferable license to use ClipFlow on your devices."),
     Section("Acceptable use", "Do not use ClipFlow to record people without their consent where the law requires it, to infringe copyright, or to capture content you are not allowed to copy. You are responsible for what you record and share."),
-    Section("Premium", "Premium features are unlocked through Google Play purchases. Subscriptions renew until cancelled in Google Play. Refunds follow Google Play's policies."),
+    Section("Paid features", "All features are currently free. If paid features are introduced later, they will be sold through Google Play with the price and billing period shown before you buy. Subscriptions renew until cancelled in Google Play, and refunds follow Google Play's policies."),
+    Section("Editing and your files", "Trim and merge create new files and never change your originals. Deleting a recording cannot be undone, so keep your own backup of anything important."),
     Section("Limitations of the app", "Some apps block screen capture and record as black. Recording quality and options depend on your device."),
     Section("No warranty", "ClipFlow is provided \"as is\" without warranties. To the extent allowed by law, the developer is not liable for lost recordings, data or other damages from using the app."),
     Section("Changes", "These terms may change. Continued use after an update means you accept the new terms."),

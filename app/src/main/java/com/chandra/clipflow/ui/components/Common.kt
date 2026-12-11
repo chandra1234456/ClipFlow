@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.chandra.clipflow.R
 import com.chandra.clipflow.ui.theme.Amber
 
 /** White rounded card with a soft shadow, an optional purple icon and a title. Building block of Record/Settings. */
@@ -39,7 +41,7 @@ fun SectionCard(title: String, modifier: Modifier = Modifier, icon: ImageVector?
 fun <T> ChoiceRow(
     options: List<T>,
     selected: T,
-    label: (T) -> String,
+    label: @Composable (T) -> String,
     locked: (T) -> Boolean = { false },
     onLocked: () -> Unit = {},
     onSelect: (T) -> Unit,
@@ -54,7 +56,7 @@ fun <T> ChoiceRow(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(label(o))
-                    if (isLocked) Icon(Icons.Rounded.Lock, "Premium", Modifier.size(12.dp), tint = Amber)
+                    if (isLocked) Icon(Icons.Rounded.Lock, stringResource(R.string.premium_title), Modifier.size(12.dp), tint = Amber)
                 }
             }
         }
@@ -83,4 +85,20 @@ fun ProBadge(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     }
     if (onClick != null) Surface(onClick, modifier, shape = RoundedCornerShape(50), color = Amber.copy(alpha = 0.14f), content = body)
     else Surface(modifier, shape = RoundedCornerShape(50), color = Amber.copy(alpha = 0.14f), content = body)
+}
+
+/** Small origin tag on a recording: Recorded / Trimmed / Merged. [kind] is null for plain recordings. */
+@Composable
+fun KindBadge(kind: String?, modifier: Modifier = Modifier) {
+    val (res, bg) = when (kind) {
+        "TRIMMED" -> com.chandra.clipflow.R.string.kind_trimmed to androidx.compose.ui.graphics.Color(0xFFB45309)
+        "MERGED" -> com.chandra.clipflow.R.string.kind_merged to androidx.compose.ui.graphics.Color(0xFF6A44F5)
+        else -> com.chandra.clipflow.R.string.kind_recorded to androidx.compose.ui.graphics.Color(0xB0000000)
+    }
+    Surface(modifier, shape = RoundedCornerShape(6.dp), color = bg) {
+        Text(
+            stringResource(res), Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color.White, maxLines = 1,
+        )
+    }
 }

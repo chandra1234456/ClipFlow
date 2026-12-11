@@ -44,6 +44,9 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
     }
     fun deleteProfile(name: String) { viewModelScope.launch { c.user.deleteProfile(name) } }
 
+    val tipsDismissed: StateFlow<Boolean> = c.user.tipsDismissed.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    fun dismissTips() { viewModelScope.launch { c.user.dismissTips() } }
+
     fun finishOnboarding() { viewModelScope.launch { c.user.completeOnboarding() } }
 
     fun purchase(productId: String, onResult: (BillingResult) -> Unit) {
@@ -53,7 +56,7 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
     fun debugSetPlan(p: Plan) { viewModelScope.launch { c.entitlements.debugSetPlan(p) } }
 }
 
-enum class Sort(val label: String) { NEWEST("Newest"), OLDEST("Oldest"), LARGEST("Largest"), LONGEST("Longest") }
+enum class Sort { NEWEST, OLDEST, LARGEST, LONGEST, NAME }
 
 /** What the Library screen renders: already filtered, searched and sorted. */
 data class LibraryUi(
@@ -65,6 +68,10 @@ data class LibraryUi(
     val favoritesOnly: Boolean = false,
     val totalCount: Int = 0,
     val totalBytes: Long = 0,
+    /** Recording id -> "TRIMMED" / "MERGED". Missing = recorded. */
+    val kinds: Map<Long, String> = emptyMap(),
+    /** null = all; otherwise "RECORDED", "TRIMMED" or "MERGED". */
+    val kindFilter: String? = null,
 )
 
 class LibraryViewModel(private val c: AppContainer) : ViewModel() {
@@ -72,28 +79,34 @@ class LibraryViewModel(private val c: AppContainer) : ViewModel() {
     private val query = MutableStateFlow("")
     private val sort = MutableStateFlow(Sort.NEWEST)
     private val favOnly = MutableStateFlow(false)
+    private val kindFilter = MutableStateFlow<String?>(null)
 
-    val ui: StateFlow<LibraryUi> = combine(raw, query, sort, favOnly, c.user.favorites) { all, q, s, fo, favs ->
+    val ui: StateFlow<LibraryUi> = combine(raw, query, sort, favOnly, combine(c.user.favorites, c.user.kinds, kindFilter) { f, k, kf -> Triple(f, k, kf) }) { all, q, s, fo, fk ->
+        val (favs, kinds, kf) = fk
         if (all == null) return@combine LibraryUi()
         val filtered = all
-            .filter { (!fo || it.id in favs) && it.name.contains(q.trim(), ignoreCase = true) }
+            .filter { (!fo || it.id in favs) && it.name.contains(q.trim(), ignoreCase = true) && (kf == null || (kinds[it.id] ?: "RECORDED") == kf) }
             .let { list ->
                 when (s) {
                     Sort.NEWEST -> list.sortedByDescending { it.dateAddedSec }
                     Sort.OLDEST -> list.sortedBy { it.dateAddedSec }
                     Sort.LARGEST -> list.sortedByDescending { it.sizeBytes }
                     Sort.LONGEST -> list.sortedByDescending { it.durationMs }
+                    Sort.NAME -> list.sortedBy { it.name.lowercase() }
                 }
             }
-        LibraryUi(false, filtered, favs, q, s, fo, all.size, all.sumOf { it.sizeBytes })
+        LibraryUi(false, filtered, favs, q, s, fo, all.size, all.sumOf { it.sizeBytes }, kinds, kf)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, LibraryUi())
 
     fun refresh() { viewModelScope.launch { raw.value = c.recordings.list() } }
     fun setQuery(q: String) { query.value = q }
+    fun setKindFilter(k: String?) { kindFilter.value = k }
     fun setSort(s: Sort) { sort.value = s }
     fun toggleFavoritesOnly() { favOnly.value = !favOnly.value }
     fun toggleFavorite(r: Recording) { viewModelScope.launch { c.user.toggleFavorite(r.id) } }
     fun delete(r: Recording) { viewModelScope.launch { c.recordings.delete(r); refresh() } }
+    suspend fun trim(r: Recording, startMs: Long, endMs: Long, name: String): Boolean = c.recordings.trim(r, startMs, endMs, name) { id -> c.user.setKind(id, "TRIMMED") }.also { refresh() }
+    suspend fun merge(items: List<Recording>, name: String) = c.recordings.merge(items, name) { id -> c.user.setKind(id, "MERGED") }.also { refresh() }
     fun rename(r: Recording, name: String) { viewModelScope.launch { c.recordings.rename(r, name.trim()); refresh() } }
 }
 

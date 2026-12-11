@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.chandra.clipflow.core.Monetization
 import com.chandra.clipflow.core.Plan
 import com.chandra.clipflow.core.enumOr
 import kotlinx.coroutines.flow.Flow
@@ -58,7 +59,7 @@ class DebugBilling(private val context: Context) : BillingGateway {
 class EntitlementRepository(private val context: Context, private val billing: BillingGateway) {
     private val planKey = stringPreferencesKey("plan")
 
-    val plan: Flow<Plan> = context.entStore.data.map { enumOr(it[planKey], Plan.FREE) }
+    val plan: Flow<Plan> = context.entStore.data.map { if (!Monetization.ENABLED) Plan.PREMIUM else enumOr(it[planKey], Plan.FREE) }
     suspend fun current(): Plan = plan.first()
 
     val products get() = billing.products

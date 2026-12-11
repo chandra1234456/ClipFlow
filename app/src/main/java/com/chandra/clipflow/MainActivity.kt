@@ -11,6 +11,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.chandra.clipflow.core.AppLocale
 import com.chandra.clipflow.core.ThemeMode
 import com.chandra.clipflow.ui.AppViewModel
 import com.chandra.clipflow.ui.ClipFlowRoot
@@ -18,6 +19,9 @@ import com.chandra.clipflow.ui.VmFactory
 import com.chandra.clipflow.ui.theme.ClipFlowTheme
 
 class MainActivity : ComponentActivity() {
+    /** Applies the in-app language (see [AppLocale]). */
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(AppLocale.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as ClipFlowApp).container
@@ -39,7 +43,7 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
 
-            ClipFlowTheme(config.theme) { ClipFlowRoot(factory, vm) }
+            ClipFlowTheme(config.theme, config.font) { ClipFlowRoot(factory, vm) }
         }
     }
 }

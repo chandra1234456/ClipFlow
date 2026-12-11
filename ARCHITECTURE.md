@@ -38,6 +38,20 @@
 - `BillingGateway` is the payment seam (`DebugBilling` today; Play Billing before release).
 - Guard rails run in the service tick loop: auto-stop timer and low-storage stop (`RecorderState.Stopped(reason)`).
 
+## 2c. Editing, languages, widget, screenshots
+
+- **Trim** (`data/VideoTrimmer.kt`): MediaExtractor to MediaMuxer sample copy, no re-encode. Fast and lossless, cuts snap to the
+  previous keyframe. Always writes a new MediaStore file; the original is never touched.
+- **Languages** (`core/AppLocale.kt`): choice kept in SharedPreferences (needed synchronously in `attachBaseContext`); each Activity
+  and the recorder service wrap their base context, and changing language calls `recreate()`. Strings live in `res/values-*`
+  (hi, te, kn, ta, ml), generated from one table so no key can be missing in a language. Legal text, paywall and error notices
+  are still English.
+- **Widget and shortcut:** `widget/RecordWidget` and `res/xml/shortcuts.xml` both launch `CaptureConsentActivity`, the same entry the
+  app button and Quick Settings tile use, so all four share one code path.
+- **Screenshot while recording:** a still cannot be taken from MediaProjection without extra capture, so an opt-in
+  AccessibilityService (`ScreenshotService`) calls `takeScreenshot` (API 30+; API 29 falls back to the system screenshot action).
+  The pill hides for ~0.25 s so it is not in the picture.
+
 ## 3. Session lifecycle
 
 ```
@@ -58,7 +72,7 @@ Stop sources: in-app button, notification action, floating pill, QS tile, system
 
 | Done | Not yet (planned, in priority order) |
 |---|---|
-| Free/Premium gating, paywall (stub billing), presets, storage monitor, auto-stop, library search/sort/favorites, onboarding, Screen capture, FGS, mic audio, pause/resume/stop, notification actions, floating pill, MediaStore save, library grid + thumbnails, player, share, rename/delete, QS tile, resolution/fps/bitrate/countdown, dark/light | Internal audio (new engine), facecam (Camera2 overlay), touch indicators (needs user-granted secure setting), screenshot-during-recording, storage monitoring, biometric lock, trim/editor, scheduled recording, cloud backup, premium gating (Play Billing) |
+| Free/Premium gating (switched off via `Monetization.ENABLED`), paywall (stub billing), trim and merge, widget and shortcut, screenshot button, six languages, fonts, storage monitor, auto-stop, library search/sort/favorites, onboarding, Screen capture, FGS, mic audio, pause/resume/stop, notification actions, floating pill, MediaStore save, library grid + thumbnails, player, share, rename/delete, QS tile, resolution/fps/bitrate/countdown, dark/light | Internal audio (new engine), facecam (Camera2 overlay), touch indicators (needs user-granted secure setting), biometric lock, re-encoding editor (speed, crop), scheduled recording, cloud backup, premium gating (Play Billing) |
 
 ## 6. Known limits (don't promise in marketing)
 Protected (`FLAG_SECURE`/DRM) apps record black; no screen-off recording; the floating pill is captured in the video (tap its dot to collapse).

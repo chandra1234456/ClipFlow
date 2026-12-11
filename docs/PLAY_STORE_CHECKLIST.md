@@ -37,10 +37,15 @@ Items marked **[code]** are already implemented in this repo; **[you]** needs yo
    - `RECORD_AUDIO`: microphone narration in recordings, user-initiated, indicated by the system mic indicator.
    - `SYSTEM_ALERT_WINDOW`: the floating pause/stop control. It is optional; the app works without it. Be ready to justify it in the listing/review notes.
    - `POST_NOTIFICATIONS`: required recording-status notification.
-3. **Data safety form:** no data collected or shared (everything stays on device). Purchases are handled by Google Play. If you later add analytics/crash reporting/ads, update this form first.
-4. **Privacy policy URL:** required (the app uses microphone and screen capture). Template: `docs/PRIVACY_POLICY.md`; host it on a public URL.
-5. **App access / ads / content rating / target audience:** complete the questionnaires. Do not target children.
-6. **Subscriptions** (if used): clear price, billing period, trial and cancellation info on the paywall; link to Terms and Privacy; "Restore purchases" present [code]. Replace the placeholder prices with prices loaded from Play Billing.
+3. **Accessibility API declaration (IMPORTANT):** `ScreenshotService` is an AccessibilityService used only for the optional
+   "screenshot while recording" button. Play requires a declaration form and a **prominent in-app disclosure** before the user
+   is sent to Accessibility settings. The Settings card explains it, but add a confirm dialog with the same wording before
+   release. The service is non-essential and opt-in. If review pushes back, remove it (delete the manifest `<service>`, the
+   Settings card and the pill button); nothing else depends on it.
+4. **Data safety form:** no data collected or shared (everything stays on device). Purchases are handled by Google Play. If you later add analytics/crash reporting/ads, update this form first.
+5. **Privacy policy URL:** required (the app uses microphone and screen capture). Template: `docs/PRIVACY_POLICY.md`; host it on a public URL.
+6. **App access / ads / content rating / target audience:** complete the questionnaires. Do not target children.
+7. **Subscriptions** (only when `Monetization.ENABLED` is turned on; skip while the app is fully free): clear price, billing period, trial and cancellation info on the paywall; link to Terms and Privacy; "Restore purchases" present [code]. Replace the placeholder prices with prices loaded from Play Billing.
 
 ## 4. Store listing content rules
 - Don't claim to record DRM/protected apps, calls, or with the screen off. Those don't work and are misleading.

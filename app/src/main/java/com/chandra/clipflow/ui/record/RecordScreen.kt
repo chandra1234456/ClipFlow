@@ -28,6 +28,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.chandra.clipflow.R
+import com.chandra.clipflow.ui.components.label
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,8 +78,9 @@ fun RecordScreen(vm: AppViewModel, onOpenLibrary: () -> Unit, onUpgrade: () -> U
             ) { Icon(Icons.Rounded.PlayArrow, null, Modifier.size(26.dp), tint = Color.White) }
             Spacer(Modifier.width(10.dp))
             Text("ClipFlow", fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (plan == Plan.FREE) ProBadge(onClick = onUpgrade)
-            else Text("Premium", style = MaterialTheme.typography.labelLarge, color = Amber)
+            if (!Monetization.ENABLED) Unit
+            else if (plan == Plan.FREE) ProBadge(onClick = onUpgrade)
+            else Text(stringResource(R.string.premium_title), style = MaterialTheme.typography.labelLarge, color = Amber)
         }
 
         Hero(
@@ -91,16 +95,17 @@ fun RecordScreen(vm: AppViewModel, onOpenLibrary: () -> Unit, onUpgrade: () -> U
         (state as? RecorderState.Stopped)?.let { Notice(it.reason, error = false) }
 
         if (!state.isActive) {
+            TipsCard(vm)
             StorageCard(freeBytes, config)
 
-            SectionCard("Quality", icon = Icons.Rounded.HighQuality) {
+            SectionCard(stringResource(R.string.card_quality), icon = Icons.Rounded.HighQuality) {
                 ChoiceRow(Resolution.entries, config.resolution, { it.label }, locked = { !plan.allows(it) }, onLocked = onUpgrade) { r -> vm.update { it.copy(resolution = r) } }
                 ChoiceRow(Fps.entries, config.fps, { "${it.value} fps" }, locked = { !plan.allows(it) }, onLocked = onUpgrade) { f -> vm.update { it.copy(fps = f) } }
             }
-            SectionCard("Audio", icon = Icons.Rounded.Mic) {
-                ChoiceRow(AudioMode.entries, config.audio, { it.label }) { a -> vm.update { it.copy(audio = a) } }
+            SectionCard(stringResource(R.string.card_audio), icon = Icons.Rounded.Mic) {
+                ChoiceRow(AudioMode.entries, config.audio, { it.label() }) { a -> vm.update { it.copy(audio = a) } }
                 Text(
-                    "Internal (system) audio is on the roadmap; it needs the MediaCodec pipeline.",
+                    stringResource(R.string.audio_note),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -114,15 +119,15 @@ fun RecordScreen(vm: AppViewModel, onOpenLibrary: () -> Unit, onUpgrade: () -> U
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(Icons.Rounded.PictureInPictureAlt, null, tint = Amber)
                         Column(Modifier.weight(1f)) {
-                            Text("Enable floating controls", fontWeight = FontWeight.SemiBold)
-                            Text("Allow display over other apps to pause/stop from anywhere.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.overlay_title), fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.overlay_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Icon(Icons.Rounded.ChevronRight, null)
                     }
                 }
             }
             FilledTonalButton(onClick = onOpenLibrary, Modifier.fillMaxWidth().height(52.dp)) {
-                Text("View Recordings", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.view_recordings), fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.width(8.dp))
                 Icon(Icons.Rounded.ArrowForward, null, Modifier.size(18.dp))
             }
@@ -137,14 +142,15 @@ private fun StorageCard(freeBytes: Long, config: RecordingConfig) {
     val used = 1f - freeBytes.toFloat() / total
     val low = freeBytes < 1L * 1024 * 1024 * 1024
     val mins = StorageMonitor.minutesLeft(freeBytes, config)
-    SectionCard("Storage", icon = Icons.Rounded.Storage) {
+    SectionCard(stringResource(R.string.card_storage), icon = Icons.Rounded.Storage) {
         LinearProgressIndicator(progress = { used }, Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = if (low) Amber else MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-        Text("%.1f GB free · about %s at %s %d fps".format(freeBytes / 1e9, formatMinutes(mins), config.resolution.label, config.fps.value), style = MaterialTheme.typography.bodyMedium)
-        if (low) Text("Storage is getting low. Recording stops automatically before it fills.", style = MaterialTheme.typography.bodySmall, color = Amber)
+        Text(stringResource(R.string.storage_summary, freeBytes / 1e9, formatMinutes(mins), config.resolution.label, config.fps.value), style = MaterialTheme.typography.bodyMedium)
+        if (low) Text(stringResource(R.string.storage_low), style = MaterialTheme.typography.bodySmall, color = Amber)
     }
 }
 
-private fun formatMinutes(m: Long) = if (m >= 120) "${m / 60} h" else "$m min"
+@Composable
+private fun formatMinutes(m: Long) = if (m >= 120) stringResource(R.string.time_hours, m / 60) else stringResource(R.string.time_minutes, m)
 
 @Composable
 private fun Notice(text: String, error: Boolean) {
@@ -188,15 +194,15 @@ private fun Hero(state: RecorderState, onStart: () -> Unit, onPause: () -> Unit,
         Text(
             when {
                 elapsed != null -> RecorderService.formatTime(elapsed)
-                state is RecorderState.Countdown -> "Get ready…"
-                state is RecorderState.Saving -> "Saving…"
-                else -> "Tap to record"
+                state is RecorderState.Countdown -> stringResource(R.string.get_ready)
+                state is RecorderState.Saving -> stringResource(R.string.saving)
+                else -> stringResource(R.string.tap_to_record)
             },
             fontSize = if (elapsed != null) 44.sp else 18.sp, fontWeight = FontWeight.SemiBold,
             color = if (state is RecorderState.Paused) Amber else MaterialTheme.colorScheme.onBackground,
         )
         if (elapsed == null && (state is RecorderState.Idle || state is RecorderState.Failed || state is RecorderState.Stopped)) {
-            Text("Capture your screen with ease", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         }
 
@@ -204,10 +210,10 @@ private fun Hero(state: RecorderState, onStart: () -> Unit, onPause: () -> Unit,
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 val paused = state is RecorderState.Paused
                 FilledTonalButton(onClick = if (paused) onResume else onPause, contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp)) {
-                    Icon(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, null); Spacer(Modifier.width(8.dp)); Text(if (paused) "Resume" else "Pause")
+                    Icon(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, null); Spacer(Modifier.width(8.dp)); Text(stringResource(if (paused) R.string.resume else R.string.pause))
                 }
                 Button(onClick = onStop, colors = ButtonDefaults.buttonColors(containerColor = Rec), contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp)) {
-                    Icon(Icons.Rounded.Stop, null); Spacer(Modifier.width(8.dp)); Text("Stop")
+                    Icon(Icons.Rounded.Stop, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.stop))
                 }
             }
         }

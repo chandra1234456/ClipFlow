@@ -29,6 +29,8 @@ import kotlinx.coroutines.launch
  * The consent token is single-use on Android 14+, so it is forwarded immediately.
  */
 class CaptureConsentActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(com.chandra.clipflow.core.AppLocale.wrap(newBase))
+
     private var config = RecordingConfig()
 
     private val capture = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -52,7 +54,7 @@ class CaptureConsentActivity : ComponentActivity() {
                 requestPermissionsThenConsent()
             } else {
                 setContent {
-                    ClipFlowTheme(config.theme) {
+                    ClipFlowTheme(config.theme, config.font) {
                         ConsentIntro(
                             config,
                             onContinue = { lifecycleScope.launch { container.user.markConsentIntroSeen() }; requestPermissionsThenConsent() },
