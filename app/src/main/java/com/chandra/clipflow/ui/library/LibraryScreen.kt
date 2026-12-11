@@ -112,12 +112,37 @@ fun LibraryScreen(vm: LibraryViewModel, onOpen: (Recording) -> Unit) {
     }
 
     menuFor?.let { r ->
-        ModalBottomSheet(onDismissRequest = { menuFor = null }) {
-            Column(Modifier.padding(bottom = 24.dp)) {
-                Text(r.name, Modifier.padding(horizontal = 24.dp, vertical = 8.dp), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                SheetItem(Icons.Rounded.Share, "Share") { share(ctx, r); menuFor = null }
-                SheetItem(Icons.Rounded.Edit, "Rename") { renaming = r; menuFor = null }
-                SheetItem(Icons.Rounded.Delete, "Delete") { deleting = r; menuFor = null }
+        ModalBottomSheet(
+            onDismissRequest = { menuFor = null },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        ) {
+            val isFav = r.id in ui.favorites
+            Column(Modifier.navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // ---- header: thumbnail + details ----
+                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Box(Modifier.size(width = 104.dp, height = 66.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                        Thumb(r)
+                        Icon(Icons.Rounded.PlayArrow, null, Modifier.align(Alignment.Center).size(28.dp), tint = Color.White)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(r.name.removeSuffix(".mp4"), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "${RecorderService.formatTime(r.durationMs)} · ${formatSize(r.sizeBytes)} · ${minOf(r.width, r.height)}p",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(formatDate(r.dateAddedSec), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                ActionRow(Icons.Rounded.PlayArrow, "Play") { onOpen(r); menuFor = null }
+                ActionRow(if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (isFav) "Remove from favorites" else "Add to favorites", tint = if (isFav) Amber else null) { vm.toggleFavorite(r); menuFor = null }
+                ActionRow(Icons.Rounded.Share, "Share") { share(ctx, r); menuFor = null }
+                ActionRow(Icons.Rounded.Edit, "Rename") { renaming = r; menuFor = null }
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                ActionRow(Icons.Rounded.Delete, "Delete", destructive = true) { deleting = r; menuFor = null }
             }
         }
     }
@@ -151,13 +176,21 @@ private fun EmptyState(icon: ImageVector, title: String, subtitle: String) {
     }
 }
 
+/** One tappable row in the bottom sheet: icon in a tinted circle + label. Destructive rows use the error colors. */
 @Composable
-private fun SheetItem(icon: ImageVector, label: String, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(label) }, leadingContent = { Icon(icon, null) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick),
-    )
+private fun ActionRow(icon: ImageVector, label: String, destructive: Boolean = false, tint: Color? = null, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val circle = if (destructive) scheme.errorContainer else scheme.secondaryContainer
+    val iconColor = when { destructive -> scheme.onErrorContainer; tint != null -> tint; else -> scheme.primary }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(Modifier.size(42.dp).clip(CircleShape).background(circle), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(22.dp), tint = iconColor)
+        }
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = if (destructive) scheme.error else scheme.onSurface, fontWeight = FontWeight.Medium)
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -189,7 +222,7 @@ private fun RecordingCard(r: Recording, favorite: Boolean, onClick: () -> Unit, 
             Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(r.name.removeSuffix(".mp4"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                    Text("${r.height}p · ${formatSize(r.sizeBytes)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${minOf(r.width, r.height)}p · ${formatSize(r.sizeBytes)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = onLongClick, Modifier.size(36.dp)) { Icon(Icons.Rounded.MoreVert, "More options", Modifier.size(20.dp)) }
             }
@@ -225,6 +258,9 @@ private fun Thumb(r: Recording) {
     }
     bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
 }
+
+private fun formatDate(epochSec: Long): String =
+    java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(epochSec * 1000))
 
 private fun formatSize(b: Long) = if (b >= 1_000_000_000) "%.1f GB".format(b / 1e9) else "%.1f MB".format(b / 1e6)
 

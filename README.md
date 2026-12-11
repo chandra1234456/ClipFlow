@@ -1,100 +1,154 @@
+<div align="center">
+
+<img src="docs/screenshots/app-icon.png" width="120" alt="ClipFlow icon" />
+
 # ClipFlow
 
-A modern Android screen recorder built with **Jetpack Compose**. Free to use with no watermark and no time limit;
-**Premium** adds higher quality: 2K/4K, 60 fps and higher bitrate.
+**A modern, no-watermark screen recorder for Android, built with Jetpack Compose.**
 
-> Status: feature-complete v1 source, written without a local build. Open in Android Studio, sync, and fix any
-> first-build compile nits. Billing is a **stub** (see [Monetisation](#monetisation)).
+![Platform](https://img.shields.io/badge/platform-Android%2010%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
+![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
+![minSdk](https://img.shields.io/badge/minSdk-29-blue)
+![targetSdk](https://img.shields.io/badge/targetSdk-37-blue)
+
+</div>
+
+ClipFlow records your screen with one tap, with microphone narration, a countdown, and controls you can reach from the
+notification, a floating pill, or the Quick Settings tile. Recordings stay on your device. The free plan has **no
+watermark and no time limit**; **Premium** adds 2K/4K, 60 fps and a higher bitrate.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/record.png" width="220" /><br/><sub><b>Record</b></sub></td>
+    <td align="center"><img src="docs/screenshots/recording.png" width="220" /><br/><sub><b>Recording</b> (with floating pill)</sub></td>
+    <td align="center"><img src="docs/screenshots/player.png" width="220" /><br/><sub><b>Player</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/library.png" width="220" /><br/><sub><b>Library</b></sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="220" /><br/><sub><b>Settings</b></sub></td>
+    <td align="center"><img src="docs/screenshots/settings-2.png" width="220" /><br/><sub><b>Settings (more)</b></sub></td>
+  </tr>
+</table>
+
+> Dark theme shown. The app also has a light theme and follows the system setting by default.
+> Captured on a physical Android device. The Library shot is the empty state; the Player shot is playing back a clip recorded
+> with ClipFlow itself.
 
 ## Features
 
 | Feature | Free | Premium |
 |---|:---:|:---:|
-| Screen recording (portrait/landscape), no watermark, no time limit | ✅ | ✅ |
+| Screen recording, portrait and landscape | ✅ | ✅ |
+| No watermark, no time limit | ✅ | ✅ |
 | Resolution | up to 1080p | up to 4K* |
 | Frame rate | 30 fps | 30 / 60 fps* |
 | Bitrate | 2–12 Mbps | 2–40 Mbps |
 | Microphone audio | ✅ | ✅ |
 | Pause / resume / stop | ✅ | ✅ |
-| Countdown (off/3/5/10 s) and auto-stop timer | ✅ | ✅ |
-| Foreground notification with Pause/Stop | ✅ | ✅ |
+| Countdown (off / 3 / 5 / 10 s) and auto-stop timer | ✅ | ✅ |
+| Notification with Pause and Stop | ✅ | ✅ |
 | Floating draggable control pill | ✅ | ✅ |
 | Quick Settings tile | ✅ | ✅ |
 | Storage monitor, time-left estimate, auto-stop on low space | ✅ | ✅ |
 | Library: thumbnails, search, sort, favorites, rename, delete, share | ✅ | ✅ |
-| First-run onboarding, dark/light/system theme | ✅ | ✅ |
+| In-app video player with seek and ±10 s skip | ✅ | ✅ |
+| Dark / light / system theme, adaptive phone and tablet layout | ✅ | ✅ |
 | Battery-optimization guidance | ✅ | ✅ |
 
-\* Device-dependent: the phone's hardware encoder decides what is really available.
+\* Device-dependent: the phone's hardware encoder decides what is actually available.
 
 ### Roadmap (not built yet)
-Internal audio (`AudioPlaybackCapture` + MediaCodec engine), facecam overlay (Camera2), touch indicators, screenshot during
-recording, video trim/editor, biometric-locked private library, scheduled recording, cloud backup, real Play Billing.
+Internal audio (`AudioPlaybackCapture` with a MediaCodec engine), facecam overlay (Camera2), touch indicators, screenshot
+during recording, video trim/editor, biometric-locked private library, scheduled recording, cloud backup, real Play Billing.
 
-### Known Android limits (don't promise these)
-Protected apps (banking/DRM) record black · no screen-off recording · the floating pill is captured in the video.
+### Known Android limits
+Protected apps (banking, DRM video) record as black · no screen-off recording · the floating pill is captured in the video
+(tap its dot to collapse it).
 
 ## Tech stack
 
-| Area | Choice |
+| Area | Technology |
 |---|---|
-| Language | Kotlin 2.2 |
-| UI | Jetpack Compose + Material 3 (BOM 2026.02.01), Navigation Compose, material-icons-extended |
-| Architecture | Layered MVVM, unidirectional data flow (`StateFlow`), hand-rolled DI (`AppContainer`) |
-| Async | Kotlin Coroutines + Flow |
-| Capture | `MediaProjection`, `VirtualDisplay`, `MediaRecorder` behind a `RecorderEngine` interface |
-| Background | Foreground Service (`mediaProjection` + `microphone` types), `TileService` |
-| Overlay | `WindowManager` + `ComposeView` (`SYSTEM_ALERT_WINDOW`) |
-| Storage | `MediaStore` (scoped storage, no storage permission), DataStore Preferences |
-| Build | Gradle (Kotlin DSL), AGP 9.4, version catalog, build cache + configuration cache |
-| SDK | minSdk 29 (Android 10) · compileSdk/targetSdk 37 |
+| Language | Kotlin 2.2.10 |
+| UI | Jetpack Compose, Material 3 (Compose BOM 2026.02.01), `material-icons-extended` |
+| Navigation | Navigation Compose 2.9.0 (adaptive: bottom bar on phones, side rail on tablets) |
+| Architecture | Layered MVVM, unidirectional data flow with `StateFlow`, hand-rolled DI (`AppContainer`) |
+| Async | Kotlin Coroutines and Flow |
+| Lifecycle | AndroidX Lifecycle 2.11.1 (`ViewModel`, `collectAsStateWithLifecycle`), Activity Compose 1.13.0 |
+| Screen capture | `MediaProjection`, `VirtualDisplay`, `MediaRecorder` behind a `RecorderEngine` interface |
+| Background work | Foreground Service (`mediaProjection` + `microphone` types), `TileService` |
+| Overlay | `WindowManager` with `ComposeView` (`SYSTEM_ALERT_WINDOW`) |
+| Storage | `MediaStore` (scoped storage, no storage permission) and DataStore Preferences 1.1.7 |
+| Playback | `VideoView` with custom Compose controls |
+| Monetisation | `BillingGateway` seam (debug stub today, Google Play Billing planned) |
+| Build | Gradle 9.6 (Kotlin DSL), Android Gradle Plugin 9.4.1, version catalog, build and configuration caching |
+| Release | R8 shrink and obfuscation, signing from a git-ignored `keystore.properties` or CI env vars, lint on release |
+| Testing | JUnit 4 (plan and entitlement rules) |
+| SDK | minSdk 29 (Android 10) · compileSdk / targetSdk 37 · JDK 17 |
 
 ## Architecture
 
 ```
-UI (Compose)       ui/record  ui/library  ui/player  ui/settings  ui/paywall  ui/onboarding  ui/components  ui/theme
-Presentation       ui/Vm.kt  -> AppViewModel, LibraryViewModel (+ VmFactory)
+UI (Compose)       ui/record  ui/library  ui/player  ui/settings  ui/paywall  ui/onboarding  ui/legal  ui/components  ui/theme
+Presentation       ui/Vm.kt  ->  AppViewModel, LibraryViewModel (+ VmFactory)
 System surfaces    service/RecorderService · CaptureConsentActivity · RecorderTileService · overlay/FloatingControls
 Engine             recorder/RecorderEngine  <-  ScreenRecorder
 Data               data/SettingsRepository · UserRepository · RecordingsRepository · EntitlementRepository · StorageMonitor
-Core               core/Models.kt (config + RecorderState) · core/Plan.kt (Free/Premium rules)
+Core               core/Models.kt (config + RecorderState) · core/Plan.kt (Free / Premium rules)
 ```
 
-Key ideas (full detail in [ARCHITECTURE.md](ARCHITECTURE.md)):
-- **One `RecorderState` flow**, written only by `RecorderService`. UI, notification, tile and overlay all read it.
-- **The service owns the session**; the UI is stateless, so recording survives the app closing.
-- **MediaStore is the library**: no duplicate database, files appear in the gallery.
-- **Plan rules live in one file** (`core/Plan.kt`) and are enforced in the UI *and* in the service (`clampTo`).
+Key ideas (details in [ARCHITECTURE.md](ARCHITECTURE.md)):
+
+- **One `RecorderState` flow**, written only by `RecorderService`. The UI, notification, tile and overlay all read it, so
+  they can never disagree.
+- **The service owns the recording session.** The UI is stateless, so a recording survives the app being closed.
+- **MediaStore is the library.** There is no duplicate database, and files appear in the system gallery.
+- **Plan rules live in one file** (`core/Plan.kt`) and are enforced in the UI and again in the service (`clampTo`).
+- **The capture engine is an interface**, so a MediaCodec pipeline (needed for internal audio) can replace `MediaRecorder`
+  without touching the service or UI.
+
+## Getting started
+
+**Requirements:** Android Studio (recent stable), JDK 17+, an Android 10+ device or emulator.
+
+```bash
+git clone <your-repo-url>
+cd ClipFlow
+```
+
+1. Open the folder in Android Studio and let Gradle sync.
+2. Run the `app` configuration on a device or emulator.
+3. Allow microphone and notifications when asked, then confirm Android's screen-capture dialog.
+4. Optional: grant "Display over other apps" for the floating pill, and add the **Record screen** tile in Quick Settings.
+
+Build from the command line:
+
+```powershell
+.\gradlew.bat :app:assembleDebug        # debug APK
+.\gradlew.bat testDebugUnitTest         # unit tests
+.\gradlew.bat :app:bundleRelease        # signed release bundle (needs keystore.properties)
+```
+
+Debug builds include a **Debug: Premium plan** switch on the paywall so you can test gating without a purchase.
 
 ## Monetisation
 
-- `core/Plan.kt` defines `Plan`, `Limits`, per-feature `allows(...)` checks and the paywall table.
+- `core/Plan.kt` defines `Plan`, `Limits`, the `allows(...)` checks and the paywall comparison table.
 - `data/EntitlementRepository.kt` holds the plan and talks to a `BillingGateway`.
-- **Today** `DebugBilling` grants Premium only in *debuggable* builds (so you can test everything) and refuses in release.
-  Prices on the paywall are **placeholders**.
-- **To ship:** implement `PlayBilling : BillingGateway` with Google Play Billing, define the real product ids/prices in Play
-  Console, swap it in `AppContainer`, and re-verify purchases on every launch (the cached plan is not proof of purchase).
+- Today `DebugBilling` grants Premium only in debuggable builds and refuses in release builds. Paywall prices (INR) are placeholders.
+- To ship: implement `PlayBilling : BillingGateway` with Google Play Billing, create the products in Play Console, swap it in
+  `AppContainer`, and re-verify purchases on every launch (a cached plan is not proof of purchase).
 
 ## Security and release
 
-- Release builds use **R8** (shrink/obfuscate), are signed from a git-ignored `keystore.properties` or CI env vars, and run **lint** with errors failing the build.
+- Release builds use R8, are signed from `keystore.properties` or CI env vars, and run lint with errors failing the build.
 - No `INTERNET` permission, backups disabled, minimal exported components, scoped storage only.
-- `gradlew testDebugUnitTest` runs `PlanTest`, which guards the Free/Premium limits.
+- Never commit `keystore.properties`, `*.jks` or `*.keystore` (they are git-ignored).
 - Full Play Store steps (declarations, Data safety, signing, testing): [docs/PLAY_STORE_CHECKLIST.md](docs/PLAY_STORE_CHECKLIST.md).
-  Privacy policy template: [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md).
-
-Build a signed bundle:
-
-```powershell
-.\gradlew.bat :app:bundleRelease
-```
-
-## Run it
-
-1. Open the folder in Android Studio (JDK 17+), let Gradle sync.
-2. Run on a device or emulator (API 29+). Allow microphone/notification when asked, then the screen-capture dialog.
-3. Optional: grant "Display over other apps" for the floating pill; add the **Record screen** tile from Quick Settings.
-4. Debug builds: Paywall → "Debug: Premium plan" switch toggles plans to test gating.
+- Privacy policy template: [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md).
 
 ## Project layout
 
@@ -102,19 +156,40 @@ Build a signed bundle:
 app/src/main/java/com/chandra/clipflow/
   ClipFlowApp.kt, MainActivity.kt
   core/       Models.kt, Plan.kt
-  data/       Settings/User/Recordings/Entitlement repositories, StorageMonitor
-  recorder/   ScreenRecorder.kt (engine)
+  data/       Settings / User / Recordings / Entitlement repositories, StorageMonitor
+  recorder/   ScreenRecorder.kt (capture engine)
   service/    RecorderService, CaptureConsentActivity, RecorderTileService
   overlay/    FloatingControls.kt
-  ui/         theme, components, record, library, player, settings, paywall, onboarding, ClipFlowRoot, Vm
+  ui/         theme, components, record, library, player, settings, paywall, onboarding, legal, ClipFlowRoot, Vm
+docs/         ARCHITECTURE, PLAY_STORE_CHECKLIST, PRIVACY_POLICY, screenshots, store assets
 ```
 
 ## Permissions
 
-`FOREGROUND_SERVICE(_MEDIA_PROJECTION/_MICROPHONE)`, `RECORD_AUDIO`, `POST_NOTIFICATIONS` (13+), `SYSTEM_ALERT_WINDOW`
-(floating pill). No storage permission is needed.
+| Permission | Why |
+|---|---|
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION`, `FOREGROUND_SERVICE_MICROPHONE` | Keep recording alive in the background |
+| `RECORD_AUDIO` | Optional microphone narration |
+| `POST_NOTIFICATIONS` (Android 13+) | Recording status notification with Pause and Stop |
+| `SYSTEM_ALERT_WINDOW` | Optional floating control pill |
+
+No storage permission is needed: videos are saved through MediaStore.
 
 ## Android version notes
 
-10: scoped storage · 12: FGS launch limits · 13: notification permission · 14: single-use projection token, FGS type
-required · 15/16: re-validate FGS rules on device.
+| Version | Handled |
+|---|---|
+| 10 | Scoped storage, thumbnails via `loadThumbnail` |
+| 12 | Foreground-service launch limits: the service starts from a visible activity |
+| 13 | Notification permission requested before recording |
+| 14 | Foreground service type required, single-use projection token, entire-screen capture option |
+| 15 / 16 | Foreground-service rules declared; re-validate on device |
+
+## Contributing
+
+Issues and pull requests are welcome. Please keep gating rules in `core/Plan.kt`, keep new UI in Compose, and add a unit
+test for any rule that changes what Free users can do.
+
+## License
+
+License to be decided by the project owner (add a `LICENSE` file before publishing the repository).
