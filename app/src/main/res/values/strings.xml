@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">ClipFlow</string>
+    <string name="tile_label">Record screen</string>
+    <string name="notif_channel">Screen recording</string>
+</resources>

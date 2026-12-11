@@ -1,0 +1,107 @@
+package com.chandra.clipflow.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.chandra.clipflow.AppContainer
+import com.chandra.clipflow.core.*
+import com.chandra.clipflow.data.BillingResult
+import com.chandra.clipflow.data.Recording
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+
+/**
+ * App-wide state: recorder state, the user's plan, settings (already clamped to the plan),
+ * profiles, onboarding and billing actions. Screens never touch repositories directly.
+ */
+class AppViewModel(private val c: AppContainer) : ViewModel() {
+    val state: StateFlow<RecorderState> = c.recorderState
+
+    val plan: StateFlow<Plan> = c.entitlements.plan.stateIn(viewModelScope, SharingStarted.Eagerly, Plan.FREE)
+
+    /** Settings as the UI should see them: never above what [plan] allows. */
+    val config: StateFlow<RecordingConfig> = combine(c.settings.config, plan) { cfg, p -> cfg.clampTo(p) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, RecordingConfig())
+
+    val customProfiles: StateFlow<List<Profile>> =
+        c.user.profiles.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** null while loading, so the root can avoid flashing onboarding at returning users. */
+    val onboarded: StateFlow<Boolean?> =
+        c.user.onboarded.map<Boolean, Boolean?> { it }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val products get() = c.entitlements.products
+    val isDebugBuild get() = c.entitlements.isDebugBuild
+
+    fun update(t: (RecordingConfig) -> RecordingConfig) { viewModelScope.launch { c.settings.update(t) } }
+
+    fun applyProfile(p: Profile) = update { it.copy(resolution = p.resolution, fps = p.fps, bitrateMbps = p.bitrateMbps, audio = p.audio) }
+
+    /** Premium only; callers gate with [Plan.canSaveProfiles]. */
+    fun saveProfile(name: String) {
+        val cfg = config.value
+        viewModelScope.launch { c.user.saveProfile(Profile(name.trim().take(24), cfg.resolution, cfg.fps, cfg.bitrateMbps, cfg.audio)) }
+    }
+    fun deleteProfile(name: String) { viewModelScope.launch { c.user.deleteProfile(name) } }
+
+    fun finishOnboarding() { viewModelScope.launch { c.user.completeOnboarding() } }
+
+    fun purchase(productId: String, onResult: (BillingResult) -> Unit) {
+        viewModelScope.launch { onResult(c.entitlements.purchase(productId)) }
+    }
+    fun restore(onResult: (Boolean) -> Unit) { viewModelScope.launch { onResult(c.entitlements.restore()) } }
+    fun debugSetPlan(p: Plan) { viewModelScope.launch { c.entitlements.debugSetPlan(p) } }
+}
+
+enum class Sort(val label: String) { NEWEST("Newest"), OLDEST("Oldest"), LARGEST("Largest"), LONGEST("Longest") }
+
+/** What the Library screen renders: already filtered, searched and sorted. */
+data class LibraryUi(
+    val loading: Boolean = true,
+    val items: List<Recording> = emptyList(),
+    val favorites: Set<Long> = emptySet(),
+    val query: String = "",
+    val sort: Sort = Sort.NEWEST,
+    val favoritesOnly: Boolean = false,
+    val totalCount: Int = 0,
+    val totalBytes: Long = 0,
+)
+
+class LibraryViewModel(private val c: AppContainer) : ViewModel() {
+    private val raw = MutableStateFlow<List<Recording>?>(null)
+    private val query = MutableStateFlow("")
+    private val sort = MutableStateFlow(Sort.NEWEST)
+    private val favOnly = MutableStateFlow(false)
+
+    val ui: StateFlow<LibraryUi> = combine(raw, query, sort, favOnly, c.user.favorites) { all, q, s, fo, favs ->
+        if (all == null) return@combine LibraryUi()
+        val filtered = all
+            .filter { (!fo || it.id in favs) && it.name.contains(q.trim(), ignoreCase = true) }
+            .let { list ->
+                when (s) {
+                    Sort.NEWEST -> list.sortedByDescending { it.dateAddedSec }
+                    Sort.OLDEST -> list.sortedBy { it.dateAddedSec }
+                    Sort.LARGEST -> list.sortedByDescending { it.sizeBytes }
+                    Sort.LONGEST -> list.sortedByDescending { it.durationMs }
+                }
+            }
+        LibraryUi(false, filtered, favs, q, s, fo, all.size, all.sumOf { it.sizeBytes })
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, LibraryUi())
+
+    fun refresh() { viewModelScope.launch { raw.value = c.recordings.list() } }
+    fun setQuery(q: String) { query.value = q }
+    fun setSort(s: Sort) { sort.value = s }
+    fun toggleFavoritesOnly() { favOnly.value = !favOnly.value }
+    fun toggleFavorite(r: Recording) { viewModelScope.launch { c.user.toggleFavorite(r.id) } }
+    fun delete(r: Recording) { viewModelScope.launch { c.recordings.delete(r); refresh() } }
+    fun rename(r: Recording, name: String) { viewModelScope.launch { c.recordings.rename(r, name.trim()); refresh() } }
+}
+
+class VmFactory(private val c: AppContainer) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
+        AppViewModel::class.java -> AppViewModel(c)
+        LibraryViewModel::class.java -> LibraryViewModel(c)
+        else -> error("Unknown VM $modelClass")
+    } as T
+}

@@ -1,0 +1,23 @@
+# ClipFlow R8 / ProGuard rules (AGP merges every file in src/main/keepRules).
+# Compose, Navigation, Lifecycle, DataStore and Coroutines ship their own consumer rules; we only add what is ours.
+
+# --- Crash reports stay readable after obfuscation (upload mapping.txt to Play Console) ---
+-keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
+-renamesourcefileattribute SourceFile
+
+# --- Persisted enums: settings/profiles are stored by enum NAME in DataStore. Renaming would corrupt saved data. ---
+-keepclassmembers enum com.chandra.clipflow.core.** { *; }
+
+# --- Components are kept automatically via the merged manifest; keep the service entry used by intents explicitly. ---
+-keep class com.chandra.clipflow.service.RecorderService { *; }
+-keep class com.chandra.clipflow.service.RecorderTileService { *; }
+
+# --- Strip verbose logging from release builds (don't leak internals, smaller code) ---
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}
+
+# --- Billing: when Google Play Billing is added, its library ships consumer rules.
+#     Keep your own BillingGateway implementation only if it is created reflectively (it isn't). ---

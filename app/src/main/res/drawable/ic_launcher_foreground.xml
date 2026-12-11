@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Circular Record" icon: glowing record ring around a camera. All artwork sits in the 66dp safe zone (21..87) of the 108dp canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- record ring -->
+    <path
+        android:fillColor="#00000000" android:strokeColor="#FFFF4D6D" android:strokeWidth="4.5"
+        android:pathData="M54,54m-29,0a29,29 0,1 1,58 0a29,29 0,1 1,-58 0" />
+    <!-- camera body -->
+    <path
+        android:fillColor="#FFF7F3FF"
+        android:pathData="M40,44h16a4,4 0,0 1,4 4v12a4,4 0,0 1,-4 4h-16a4,4 0,0 1,-4 -4v-12a4,4 0,0 1,4 -4z" />
+    <!-- camera lens side -->
+    <path
+        android:fillColor="#FFF7F3FF"
+        android:pathData="M63,52L70.5,47.6Q72,46.8 72,48.5L72,59.5Q72,61.2 70.5,60.4L63,56Z" />
+    <!-- recording dot -->
+    <path
+        android:fillColor="#FFE0245E"
+        android:pathData="M54.5,48.5m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+</vector>

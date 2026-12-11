@@ -1,0 +1,67 @@
+package com.chandra.clipflow.ui.legal
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.chandra.clipflow.ui.settings.AppLinks
+
+enum class LegalDoc(val route: String, val title: String) {
+    Privacy("privacy", "Privacy Policy"), Terms("terms", "Terms & Conditions");
+    companion object { fun fromRoute(r: String?) = entries.firstOrNull { it.route == r } ?: Privacy }
+}
+
+private class Section(val heading: String, val body: String)
+
+private val privacy = listOf(
+    Section("Summary", "ClipFlow records your screen and, if you choose, your microphone. Recordings never leave your device. The app has no internet access, collects no personal data, and contains no ads or analytics."),
+    Section("What the app accesses", "• Screen content, only after you approve Android's capture dialog, to create the video you asked for.\n• Microphone, only if you enable it, to add narration.\n• Notifications, to show recording status with Pause and Stop.\n• Display over other apps (optional), to show floating controls."),
+    Section("Where your data is stored", "Recordings are saved on your device in Movies/ClipFlow. Settings and favorites are stored privately inside the app. None of it is uploaded, sold or shared."),
+    Section("Purchases", "If you buy Premium, Google Play processes the payment. ClipFlow only learns whether your purchase is active. We never see your payment details."),
+    Section("Your responsibility", "Screen content can include other people's information, such as messages or faces. Make sure you have permission to record and share it, and follow your local laws."),
+    Section("Children", "ClipFlow is not directed at children under 13."),
+    Section("Contact", "Questions about privacy: ${AppLinks.FEEDBACK_EMAIL}"),
+)
+
+private val terms = listOf(
+    Section("Acceptance", "By using ClipFlow you agree to these terms. If you do not agree, please do not use the app."),
+    Section("License", "You get a personal, non-exclusive, non-transferable license to use ClipFlow on your devices."),
+    Section("Acceptable use", "Do not use ClipFlow to record people without their consent where the law requires it, to infringe copyright, or to capture content you are not allowed to copy. You are responsible for what you record and share."),
+    Section("Premium", "Premium features are unlocked through Google Play purchases. Subscriptions renew until cancelled in Google Play. Refunds follow Google Play's policies."),
+    Section("Limitations of the app", "Some apps block screen capture and record as black. Recording quality and options depend on your device."),
+    Section("No warranty", "ClipFlow is provided \"as is\" without warranties. To the extent allowed by law, the developer is not liable for lost recordings, data or other damages from using the app."),
+    Section("Changes", "These terms may change. Continued use after an update means you accept the new terms."),
+    Section("Contact", AppLinks.FEEDBACK_EMAIL),
+)
+
+/** Plain in-app reader for the legal texts. Keep in sync with docs/PRIVACY_POLICY.md and the Play Console URL. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LegalScreen(doc: LegalDoc, onBack: () -> Unit) {
+    Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        topBar = {
+            TopAppBar(
+                title = { Text(doc.title) },
+                navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            )
+        },
+    ) { pad ->
+        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            (if (doc == LegalDoc.Privacy) privacy else terms).forEach { s ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(s.heading, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(s.body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}

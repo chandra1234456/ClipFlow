@@ -1,0 +1,66 @@
+package com.chandra.clipflow.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.chandra.clipflow.core.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.store by preferencesDataStore("settings")
+
+class SettingsRepository(private val context: Context) {
+    private object K {
+        val res = stringPreferencesKey("res")
+        val fps = stringPreferencesKey("fps")
+        val bitrate = intPreferencesKey("bitrate")
+        val audio = stringPreferencesKey("audio")
+        val countdown = intPreferencesKey("countdown")
+        val floating = booleanPreferencesKey("floating")
+        val theme = stringPreferencesKey("theme")
+        val autoStop = intPreferencesKey("autostop")
+        val entireScreen = booleanPreferencesKey("entire_screen")
+    }
+
+    val config: Flow<RecordingConfig> = context.store.data.map { it.toConfig() }
+
+    suspend fun current(): RecordingConfig = config.first()
+
+    suspend fun update(transform: (RecordingConfig) -> RecordingConfig) {
+        context.store.edit { p ->
+            val n = transform(p.toConfig())
+            p[K.res] = n.resolution.name
+            p[K.fps] = n.fps.name
+            p[K.bitrate] = n.bitrateMbps
+            p[K.audio] = n.audio.name
+            p[K.countdown] = n.countdownSeconds
+            p[K.floating] = n.floatingControls
+            p[K.theme] = n.theme.name
+            p[K.autoStop] = n.autoStopMinutes
+            p[K.entireScreen] = n.entireScreenOnly
+        }
+    }
+
+    private fun Preferences.toConfig(): RecordingConfig {
+        val d = RecordingConfig()
+        return RecordingConfig(
+            resolution = enumOr(this[K.res], d.resolution),
+            fps = enumOr(this[K.fps], d.fps),
+            bitrateMbps = this[K.bitrate] ?: d.bitrateMbps,
+            audio = enumOr(this[K.audio], d.audio),
+            countdownSeconds = this[K.countdown] ?: d.countdownSeconds,
+            floatingControls = this[K.floating] ?: d.floatingControls,
+            theme = enumOr(this[K.theme], d.theme),
+            autoStopMinutes = this[K.autoStop] ?: d.autoStopMinutes,
+            entireScreenOnly = this[K.entireScreen] ?: d.entireScreenOnly,
+        )
+    }
+
+    private inline fun <reified T : Enum<T>> enumOr(name: String?, default: T): T =
+        enumValues<T>().firstOrNull { it.name == name } ?: default
+}

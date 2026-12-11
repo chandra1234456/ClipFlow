@@ -1,0 +1,45 @@
+package com.chandra.clipflow.core
+
+/** Target capture height. Width is derived from the device aspect ratio. */
+enum class Resolution(val label: String, val height: Int) {
+    HD("720p", 720), FHD("1080p", 1080), QHD("2K", 1440), UHD("4K", 2160)
+}
+
+enum class Fps(val value: Int) { F30(30), F60(60) }
+
+enum class AudioMode(val label: String) { NONE("No audio"), MIC("Microphone") }
+
+enum class ThemeMode { SYSTEM, DARK, LIGHT }
+
+/** Immutable snapshot of user settings, handed to the engine when a session starts. */
+data class RecordingConfig(
+    val resolution: Resolution = Resolution.FHD,
+    val fps: Fps = Fps.F30,
+    val bitrateMbps: Int = 8,
+    val audio: AudioMode = AudioMode.MIC,
+    val countdownSeconds: Int = 3,
+    val floatingControls: Boolean = true,
+    val theme: ThemeMode = ThemeMode.SYSTEM,
+    /** 0 = off. Recording stops itself after this many minutes. */
+    val autoStopMinutes: Int = 0,
+    /** Android 14+: skip the system's "Share one app" picker and capture the whole screen. */
+    val entireScreenOnly: Boolean = true,
+)
+
+/** Single source of truth for what the recorder is doing. Observed by UI, notification, tile and overlay. */
+sealed interface RecorderState {
+    data object Idle : RecorderState
+    data class Countdown(val remaining: Int) : RecorderState
+    data class Recording(val elapsedMs: Long) : RecorderState
+    data class Paused(val elapsedMs: Long) : RecorderState
+    data object Saving : RecorderState
+    /** Session ended by the app itself (auto-stop timer, low storage). The file was saved. */
+    data class Stopped(val reason: String) : RecorderState
+    data class Failed(val message: String) : RecorderState
+
+    val isActive get() = this is Countdown || this is Recording || this is Paused
+}
+
+/** Parses an enum by name, falling back to [default] for unknown/legacy values (safe for persisted data). */
+internal inline fun <reified T : Enum<T>> enumOr(name: String?, default: T): T =
+    enumValues<T>().firstOrNull { it.name == name } ?: default
