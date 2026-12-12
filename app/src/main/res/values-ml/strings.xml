@@ -201,4 +201,8 @@
     <string name="shortcut_long">സ്ക്രീൻ റെക്കോർഡിംഗ് തുടങ്ങുക</string>
     <string name="tile_label">സ്ക്രീൻ റെക്കോർഡ്</string>
     <string name="notif_channel">സ്ക്രീൻ റെക്കോർഡിംഗ്</string>
+    <string name="shot_disc_title">റെക്കോർഡിംഗിനിടെ സ്ക്രീൻഷോട്ട് അനുവദിക്കണോ?</string>
+    <string name="shot_disc_body">ClipFlow, Android ആക്സസിബിലിറ്റി API ഒരു കാര്യത്തിന് മാത്രം ഉപയോഗിക്കുന്നു: റെക്കോർഡിംഗ് പില്ലിലെ ക്യാമറ ബട്ടൺ അമർത്തുമ്പോൾ സ്ക്രീൻഷോട്ട് എടുക്കാൻ.\n\nനിങ്ങളുടെ സ്ക്രീനിലെ ഒന്നും ഇത് വായിക്കുകയോ ശേഖരിക്കുകയോ പങ്കിടുകയോ ചെയ്യില്ല; ഒന്നും ഫോണിന് പുറത്തുപോകില്ല. സ്ക്രീൻഷോട്ടുകൾ Pictures/ClipFlow-ൽ സേവ് ചെയ്യും.\n\nഅടുത്ത സ്ക്രീനിൽ “ClipFlow Screenshot” ഓണാക്കുക. എപ്പോൾ വേണമെങ്കിലും ഓഫ് ചെയ്യാം.</string>
+    <string name="shot_disc_ok">സമ്മതിച്ച് തുടരുക</string>
+    <string name="shot_disc_no">ഇപ്പോൾ വേണ്ട</string>
 </resources>

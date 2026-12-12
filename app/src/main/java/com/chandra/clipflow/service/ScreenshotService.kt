@@ -76,8 +76,8 @@ class ScreenshotService : AccessibilityService() {
         fun requestCapture(ctx: Context) {
             val svc = instance
             if (svc == null) {
+                // No auto-jump to Accessibility settings: the in-app disclosure must come first (Settings screen).
                 Toast.makeText(AppLocale.wrap(ctx), R.string.shot_enable_toast, Toast.LENGTH_LONG).show()
-                openSettings(ctx)
             } else svc.capture()
         }
     }

@@ -201,4 +201,8 @@
     <string name="shortcut_long">திரைப் பதிவைத் தொடங்கு</string>
     <string name="tile_label">திரைப் பதிவு</string>
     <string name="notif_channel">திரைப் பதிவு</string>
+    <string name="shot_disc_title">பதிவின் போது ஸ்கிரீன்ஷாட்டுக்கு அனுமதிக்கவா?</string>
+    <string name="shot_disc_body">ClipFlow, Android அணுகல்தன்மை API-ஐ ஒரு காரியத்துக்கு மட்டுமே பயன்படுத்துகிறது: பதிவு பில்லில் கேமரா பொத்தானை அழுத்தும்போது ஸ்கிரீன்ஷாட் எடுக்க.\n\nஇது உங்கள் திரையில் எதையும் படிக்காது, சேகரிக்காது, பகிராது; எதுவும் உங்கள் போனை விட்டு வெளியேறாது. ஸ்கிரீன்ஷாட்கள் Pictures/ClipFlow-ல் சேமிக்கப்படும்.\n\nஅடுத்த திரையில் “ClipFlow Screenshot” ஐ இயக்கவும். எப்போது வேண்டுமானாலும் அணைக்கலாம்.</string>
+    <string name="shot_disc_ok">ஒப்புக்கொண்டு தொடரவும்</string>
+    <string name="shot_disc_no">இப்போது வேண்டாம்</string>
 </resources>

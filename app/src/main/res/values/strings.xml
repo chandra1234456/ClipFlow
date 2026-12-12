@@ -202,4 +202,8 @@
     <string name="shortcut_long">Start screen recording</string>
     <string name="tile_label">Record screen</string>
     <string name="notif_channel">Screen recording</string>
+    <string name="shot_disc_title">Allow screenshots while recording?</string>
+    <string name="shot_disc_body">ClipFlow uses Android\'s Accessibility API for one thing: taking a screenshot when you tap the camera button on the recording pill.\n\nIt does not read, collect or share anything on your screen, and nothing leaves your phone. Screenshots are saved to Pictures/ClipFlow.\n\nOn the next screen, turn on \"ClipFlow Screenshot\". You can turn it off any time.</string>
+    <string name="shot_disc_ok">Agree and continue</string>
+    <string name="shot_disc_no">Not now</string>
 </resources>

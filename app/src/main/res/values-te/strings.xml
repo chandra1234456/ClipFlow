@@ -201,4 +201,8 @@
     <string name="shortcut_long">స్క్రీన్ రికార్డింగ్ ప్రారంభించండి</string>
     <string name="tile_label">స్క్రీన్ రికార్డ్</string>
     <string name="notif_channel">స్క్రీన్ రికార్డింగ్</string>
+    <string name="shot_disc_title">రికార్డింగ్ సమయంలో స్క్రీన్‌షాట్‌కు అనుమతి ఇవ్వాలా?</string>
+    <string name="shot_disc_body">ClipFlow, Android యాక్సెసిబిలిటీ APIని ఒకే పనికి వాడుతుంది: రికార్డింగ్ పిల్‌పై కెమెరా బటన్ నొక్కినప్పుడు స్క్రీన్‌షాట్ తీయడం.\n\nఇది మీ స్క్రీన్‌పై ఏదీ చదవదు, సేకరించదు, పంచుకోదు; ఏదీ మీ ఫోన్ దాటి వెళ్లదు. స్క్రీన్‌షాట్‌లు Pictures/ClipFlowలో సేవ్ అవుతాయి.\n\nతదుపరి స్క్రీన్‌లో “ClipFlow Screenshot” ఆన్ చేయండి. ఎప్పుడైనా ఆఫ్ చేయవచ్చు.</string>
+    <string name="shot_disc_ok">అంగీకరించి కొనసాగండి</string>
+    <string name="shot_disc_no">ఇప్పుడు కాదు</string>
 </resources>

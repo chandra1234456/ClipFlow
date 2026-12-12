@@ -51,6 +51,14 @@ fun SettingsScreen(vm: AppViewModel, onUpgrade: () -> Unit, onOpenLegal: (LegalD
     val plan by vm.plan.collectAsStateWithLifecycle()
     var freeBytes by remember { mutableLongStateOf(StorageMonitor.freeBytes()) }
     var shotEnabled by remember { mutableStateOf(ScreenshotService.isEnabled(ctx)) }
+    var showShotDisclosure by remember { mutableStateOf(false) }
+    if (showShotDisclosure) AlertDialog(
+        onDismissRequest = { showShotDisclosure = false },
+        title = { Text(stringResource(R.string.shot_disc_title)) },
+        text = { Text(stringResource(R.string.shot_disc_body)) },
+        confirmButton = { TextButton({ showShotDisclosure = false; ScreenshotService.openSettings(ctx) }) { Text(stringResource(R.string.shot_disc_ok)) } },
+        dismissButton = { TextButton({ showShotDisclosure = false }) { Text(stringResource(R.string.shot_disc_no)) } },
+    )
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { shotEnabled = ScreenshotService.isEnabled(ctx); onPauseOrDispose {} }
     val thumbsCleared = stringResource(R.string.thumbs_cleared)
     val offLabel = stringResource(R.string.off)
@@ -163,7 +171,7 @@ fun SettingsScreen(vm: AppViewModel, onUpgrade: () -> Unit, onOpenLegal: (LegalD
                 stringResource(if (shotEnabled) R.string.shot_on else R.string.shot_off),
                 fontWeight = FontWeight.SemiBold, color = if (shotEnabled) MaterialTheme.colorScheme.primary else Amber,
             )
-            if (!shotEnabled) FilledTonalButton({ ScreenshotService.openSettings(ctx) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shot_enable)) }
+            if (!shotEnabled) FilledTonalButton({ showShotDisclosure = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shot_enable)) }
         }
 
         // ---- Support ----
