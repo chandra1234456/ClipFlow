@@ -206,4 +206,9 @@
     <string name="shot_disc_body">ClipFlow uses Android\'s Accessibility API for one thing: taking a screenshot when you tap the camera button on the recording pill.\n\nIt does not read, collect or share anything on your screen, and nothing leaves your phone. Screenshots are saved to Pictures/ClipFlow.\n\nOn the next screen, turn on \"ClipFlow Screenshot\". You can turn it off any time.</string>
     <string name="shot_disc_ok">Agree and continue</string>
     <string name="shot_disc_no">Not now</string>
+    <string name="shot_area_title">Area screenshot</string>
+    <string name="shot_area_desc">Shows a floating button. Tap it, drag the box over the area you want, then tap Capture.</string>
+    <string name="shot_area_capture">Capture</string>
+    <string name="shot_area_cancel">Cancel</string>
+    <string name="shot_area_hint">Drag to select the area</string>
 </resources>

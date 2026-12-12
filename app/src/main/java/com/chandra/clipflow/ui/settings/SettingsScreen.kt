@@ -52,6 +52,7 @@ fun SettingsScreen(vm: AppViewModel, onUpgrade: () -> Unit, onOpenLegal: (LegalD
     var freeBytes by remember { mutableLongStateOf(StorageMonitor.freeBytes()) }
     var shotEnabled by remember { mutableStateOf(ScreenshotService.isEnabled(ctx)) }
     var showShotDisclosure by remember { mutableStateOf(false) }
+    var areaMode by remember { mutableStateOf(ScreenshotService.isAreaMode(ctx)) }
     if (showShotDisclosure) AlertDialog(
         onDismissRequest = { showShotDisclosure = false },
         title = { Text(stringResource(R.string.shot_disc_title)) },
@@ -172,6 +173,11 @@ fun SettingsScreen(vm: AppViewModel, onUpgrade: () -> Unit, onOpenLegal: (LegalD
                 fontWeight = FontWeight.SemiBold, color = if (shotEnabled) MaterialTheme.colorScheme.primary else Amber,
             )
             if (!shotEnabled) FilledTonalButton({ showShotDisclosure = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.shot_enable)) }
+            if (shotEnabled && android.os.Build.VERSION.SDK_INT >= 30) {
+                SwitchRow(stringResource(R.string.shot_area_title), stringResource(R.string.shot_area_desc), areaMode) {
+                    areaMode = it; ScreenshotService.setAreaMode(ctx, it)
+                }
+            }
         }
 
         // ---- Support ----

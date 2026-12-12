@@ -205,4 +205,9 @@
     <string name="shot_disc_body">ClipFlow, Android அணுகல்தன்மை API-ஐ ஒரு காரியத்துக்கு மட்டுமே பயன்படுத்துகிறது: பதிவு பில்லில் கேமரா பொத்தானை அழுத்தும்போது ஸ்கிரீன்ஷாட் எடுக்க.\n\nஇது உங்கள் திரையில் எதையும் படிக்காது, சேகரிக்காது, பகிராது; எதுவும் உங்கள் போனை விட்டு வெளியேறாது. ஸ்கிரீன்ஷாட்கள் Pictures/ClipFlow-ல் சேமிக்கப்படும்.\n\nஅடுத்த திரையில் “ClipFlow Screenshot” ஐ இயக்கவும். எப்போது வேண்டுமானாலும் அணைக்கலாம்.</string>
     <string name="shot_disc_ok">ஒப்புக்கொண்டு தொடரவும்</string>
     <string name="shot_disc_no">இப்போது வேண்டாம்</string>
+    <string name="shot_area_title">பகுதி ஸ்கிரீன்ஷாட்</string>
+    <string name="shot_area_desc">மிதக்கும் பொத்தானைக் காட்டும். அதை அழுத்தி, தேவையான பகுதியில் பெட்டியை இழுத்து, கேப்சர் அழுத்தவும்.</string>
+    <string name="shot_area_capture">கேப்சர்</string>
+    <string name="shot_area_cancel">ரத்து</string>
+    <string name="shot_area_hint">பகுதியைத் தேர்ந்தெடுக்க இழுக்கவும்</string>
 </resources>

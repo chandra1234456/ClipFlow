@@ -15,8 +15,8 @@ android {
         applicationId = "com.chandra.clipflow"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -46,6 +46,10 @@ android {
             // R8 code shrinking + obfuscation + optimization. Rules: app/src/main/keepRules/rules.keep
             optimization {
                 enable = true
+            }
+            // Native debug symbols for Play Console crash/ANR reports (silences the "no debug symbols" warning).
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
             }
             // Unsigned release builds are allowed locally (for testing); Play uploads must be signed.
             signingConfigs.findByName("release")?.let { signingConfig = it }

@@ -66,6 +66,7 @@ currently unlocked; a Free/Premium split is built in but switched off (see [Mone
 | **Merge** several clips into one, in the order you tap them (Edit tab) | ✅ | ✅ |
 | **Home-screen widget** and **long-press app shortcut** to start recording | ✅ | ✅ |
 | **Screenshot button** on the floating pill (opt-in accessibility service) | ✅ | ✅ |
+| **Area screenshot**: Settings switch shows a floating button; drag a box over the area and capture it (Android 11+, same accessibility service) | ✅ | ✅ |
 | **Languages:** English, Hindi, Telugu, Kannada, Tamil, Malayalam | ✅ | ✅ |
 | **Fonts:** System, Inter, Nunito, Montserrat, Open Sans (bundled, open-source) | ✅ | ✅ |
 | **Before you record** checklist (permissions, protected-app and Do-Not-Disturb tips) | ✅ | ✅ |

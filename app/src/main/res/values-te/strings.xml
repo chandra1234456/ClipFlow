@@ -205,4 +205,9 @@
     <string name="shot_disc_body">ClipFlow, Android యాక్సెసిబిలిటీ APIని ఒకే పనికి వాడుతుంది: రికార్డింగ్ పిల్‌పై కెమెరా బటన్ నొక్కినప్పుడు స్క్రీన్‌షాట్ తీయడం.\n\nఇది మీ స్క్రీన్‌పై ఏదీ చదవదు, సేకరించదు, పంచుకోదు; ఏదీ మీ ఫోన్ దాటి వెళ్లదు. స్క్రీన్‌షాట్‌లు Pictures/ClipFlowలో సేవ్ అవుతాయి.\n\nతదుపరి స్క్రీన్‌లో “ClipFlow Screenshot” ఆన్ చేయండి. ఎప్పుడైనా ఆఫ్ చేయవచ్చు.</string>
     <string name="shot_disc_ok">అంగీకరించి కొనసాగండి</string>
     <string name="shot_disc_no">ఇప్పుడు కాదు</string>
+    <string name="shot_area_title">ప్రాంత స్క్రీన్‌షాట్</string>
+    <string name="shot_area_desc">ఫ్లోటింగ్ బటన్ చూపిస్తుంది. దాన్ని నొక్కి, కావలసిన ప్రాంతంపై బాక్స్‌ను లాగి, క్యాప్చర్ నొక్కండి.</string>
+    <string name="shot_area_capture">క్యాప్చర్</string>
+    <string name="shot_area_cancel">రద్దు</string>
+    <string name="shot_area_hint">ప్రాంతాన్ని ఎంచుకోవడానికి లాగండి</string>
 </resources>

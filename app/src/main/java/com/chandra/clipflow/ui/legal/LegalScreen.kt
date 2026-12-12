@@ -8,12 +8,14 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.chandra.clipflow.ui.settings.AppLinks
 
-enum class LegalDoc(val route: String, val title: String) {
-    Privacy("privacy", "Privacy Policy"), Terms("terms", "Terms & Conditions");
+enum class LegalDoc(val route: String, val title: String, val url: String) {
+    Privacy("privacy", "Privacy Policy", "https://sites.google.com/view/chandradev-clipflow/home"),
+    Terms("terms", "Terms & Conditions", "https://sites.google.com/view/clip-flow-terms-conditions/home");
     companion object { fun fromRoute(r: String?) = entries.firstOrNull { it.route == r } ?: Privacy }
 }
 
@@ -45,6 +47,7 @@ private val terms = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LegalScreen(doc: LegalDoc, onBack: () -> Unit) {
+    val ctx = LocalContext.current
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
@@ -62,6 +65,15 @@ fun LegalScreen(doc: LegalDoc, onBack: () -> Unit) {
                     Text(s.body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            // Full version lives on the website; opens in the browser so the app needs no INTERNET permission.
+            OutlinedButton(
+                onClick = {
+                    runCatching {
+                        ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(doc.url)).addCategory(android.content.Intent.CATEGORY_BROWSABLE))
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(if (doc == LegalDoc.Privacy) "Visit full Privacy Policy" else "Visit full Terms & Conditions") }
             Spacer(Modifier.height(24.dp))
         }
     }

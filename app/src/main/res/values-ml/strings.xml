@@ -205,4 +205,9 @@
     <string name="shot_disc_body">ClipFlow, Android ആക്സസിബിലിറ്റി API ഒരു കാര്യത്തിന് മാത്രം ഉപയോഗിക്കുന്നു: റെക്കോർഡിംഗ് പില്ലിലെ ക്യാമറ ബട്ടൺ അമർത്തുമ്പോൾ സ്ക്രീൻഷോട്ട് എടുക്കാൻ.\n\nനിങ്ങളുടെ സ്ക്രീനിലെ ഒന്നും ഇത് വായിക്കുകയോ ശേഖരിക്കുകയോ പങ്കിടുകയോ ചെയ്യില്ല; ഒന്നും ഫോണിന് പുറത്തുപോകില്ല. സ്ക്രീൻഷോട്ടുകൾ Pictures/ClipFlow-ൽ സേവ് ചെയ്യും.\n\nഅടുത്ത സ്ക്രീനിൽ “ClipFlow Screenshot” ഓണാക്കുക. എപ്പോൾ വേണമെങ്കിലും ഓഫ് ചെയ്യാം.</string>
     <string name="shot_disc_ok">സമ്മതിച്ച് തുടരുക</string>
     <string name="shot_disc_no">ഇപ്പോൾ വേണ്ട</string>
+    <string name="shot_area_title">ഭാഗത്തിന്റെ സ്ക്രീൻഷോട്ട്</string>
+    <string name="shot_area_desc">ഫ്ലോട്ടിംഗ് ബട്ടൺ കാണിക്കുന്നു. അത് അമർത്തി, വേണ്ട ഭാഗത്ത് ബോക്സ് വലിച്ച്, ക്യാപ്ചർ അമർത്തുക.</string>
+    <string name="shot_area_capture">ക്യാപ്ചർ</string>
+    <string name="shot_area_cancel">റദ്ദാക്കുക</string>
+    <string name="shot_area_hint">ഭാഗം തിരഞ്ഞെടുക്കാൻ വലിക്കുക</string>
 </resources>

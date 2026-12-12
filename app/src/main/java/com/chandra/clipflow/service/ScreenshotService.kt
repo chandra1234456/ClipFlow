@@ -5,6 +5,8 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Rect
+import com.chandra.clipflow.overlay.AreaScreenshot
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -25,10 +27,44 @@ import java.util.Locale
  * API 30+: saves a PNG to Pictures/ClipFlow. API 29: falls back to the system screenshot action.
  */
 class ScreenshotService : AccessibilityService() {
-    override fun onServiceConnected() { instance = this }
+    private var area: AreaScreenshot? = null
+
+    override fun onServiceConnected() { instance = this; applyAreaMode() }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
-    override fun onUnbind(intent: Intent?): Boolean { if (instance === this) instance = null; return super.onUnbind(intent) }
+    override fun onUnbind(intent: Intent?): Boolean {
+        if (instance === this) instance = null
+        area?.dismiss(); area = null
+        return super.onUnbind(intent)
+    }
+
+    /** Shows or removes the floating "area screenshot" button to match the saved switch. Needs API 30 (takeScreenshot). */
+    private fun applyAreaMode() {
+        val want = Build.VERSION.SDK_INT >= 30 && isAreaMode(this)
+        if (want && area == null) area = AreaScreenshot(this, ::captureArea).also { it.show() }
+        else if (!want) { area?.dismiss(); area = null }
+    }
+
+    private fun captureArea(rect: Rect, done: () -> Unit) {
+        val ctx = AppLocale.wrap(this)
+        takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+            override fun onSuccess(result: ScreenshotResult) {
+                val full = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)?.copy(Bitmap.Config.ARGB_8888, false)
+                result.hardwareBuffer.close()
+                val cropped = full?.let { crop(it, rect) }
+                val ok = cropped?.let { save(it) } == true
+                Toast.makeText(ctx, if (ok) R.string.shot_saved else R.string.shot_failed, Toast.LENGTH_SHORT).show()
+                done()
+            }
+            override fun onFailure(errorCode: Int) { Toast.makeText(ctx, R.string.shot_failed, Toast.LENGTH_SHORT).show(); done() }
+        })
+    }
+
+    private fun crop(src: Bitmap, r: Rect): Bitmap? = runCatching {
+        val l = r.left.coerceIn(0, src.width - 1); val t = r.top.coerceIn(0, src.height - 1)
+        val w = (r.right.coerceIn(l + 1, src.width)) - l; val h = (r.bottom.coerceIn(t + 1, src.height)) - t
+        Bitmap.createBitmap(src, l, t, w, h)
+    }.getOrNull()
 
     private fun capture() {
         val ctx = AppLocale.wrap(this)
@@ -66,6 +102,16 @@ class ScreenshotService : AccessibilityService() {
             val enabled = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
             val me = "${ctx.packageName}/${ScreenshotService::class.java.name}"
             return enabled.split(':').any { it.equals(me, ignoreCase = true) }
+        }
+
+        private const val PREFS = "clipflow_shot"
+        private const val KEY_AREA = "area_mode"
+        fun isAreaMode(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_AREA, false)
+
+        /** Turns the floating area-screenshot button on or off (remembered; shown while the service is enabled). */
+        fun setAreaMode(ctx: Context, on: Boolean) {
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_AREA, on).apply()
+            instance?.applyAreaMode()
         }
 
         fun openSettings(ctx: Context) {

@@ -27,3 +27,13 @@ CLIPFLOW_STORE_FILE
 
 # Play Console demo videos (upload to YouTube, keep out of git)
 docs/store/*.mp4
+
+# Kotlin compiler session files
+.kotlin/
+
+# Build outputs: release/debug bundles, APKs, R8 mapping
+*.aab
+*.apk
+/app/release/
+/app/debug/
+/app/build/
