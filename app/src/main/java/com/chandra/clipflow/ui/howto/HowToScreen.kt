@@ -39,7 +39,7 @@ import com.chandra.clipflow.R
 import com.chandra.clipflow.ui.components.SectionCard
 
 private val steps = listOf(R.string.step1, R.string.step2, R.string.step3, R.string.step4, R.string.step5)
-private val features = listOf(R.string.feat1, R.string.feat2, R.string.feat3, R.string.feat4, R.string.feat5, R.string.feat6, R.string.feat7, R.string.feat8, R.string.feat9, R.string.feat10)
+private val features = listOf(R.string.feat1, R.string.feat2, R.string.feat3, R.string.feat4, R.string.feat5, R.string.feat6, R.string.feat7, R.string.feat8, R.string.feat9, R.string.feat10, R.string.feat11, R.string.feat12, R.string.feat13)
 
 /**
  * Settings > How to use: numbered quick-start steps, a bullet list of everything the app can do, and a short

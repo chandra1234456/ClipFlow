@@ -93,6 +93,7 @@ fun KindBadge(kind: String?, modifier: Modifier = Modifier) {
     val (res, bg) = when (kind) {
         "TRIMMED" -> com.chandra.clipflow.R.string.kind_trimmed to androidx.compose.ui.graphics.Color(0xFFB45309)
         "MERGED" -> com.chandra.clipflow.R.string.kind_merged to androidx.compose.ui.graphics.Color(0xFF6A44F5)
+        "COMPRESSED" -> com.chandra.clipflow.R.string.kind_compressed to androidx.compose.ui.graphics.Color(0xFF0F766E)
         else -> com.chandra.clipflow.R.string.kind_recorded to androidx.compose.ui.graphics.Color(0xB0000000)
     }
     Surface(modifier, shape = RoundedCornerShape(6.dp), color = bg) {

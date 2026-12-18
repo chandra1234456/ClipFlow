@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.Gif
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
@@ -110,8 +111,26 @@ fun TrimScreen(id: Long, vm: LibraryViewModel, onBack: () -> Unit) {
             Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
         )
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.name_label)) }, enabled = !saving)
+        Text(stringResource(R.string.gif_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.trim_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+        val gifDone = stringResource(R.string.gif_done); val gifFail = stringResource(R.string.gif_fail)
+        OutlinedButton(
+            onClick = {
+                playing = false; saving = true
+                scope.launch {
+                    val out = vm.gif(rec, range.start.toLong(), range.endInclusive.toLong())
+                    saving = false
+                    Toast.makeText(ctx, if (out != null) gifDone else gifFail, Toast.LENGTH_SHORT).show()
+                    if (out != null) {
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("image/gif")
+                            .putExtra(android.content.Intent.EXTRA_STREAM, out).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        ctx.startActivity(android.content.Intent.createChooser(send, null))
+                    }
+                }
+            },
+            Modifier.fillMaxWidth().height(48.dp), enabled = !saving && lengthMs >= 500,
+        ) { Icon(Icons.Rounded.Gif, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.gif_save)) }
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton({ playing = !playing }, Modifier.weight(1f).height(52.dp), enabled = !saving) {
                 Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null)

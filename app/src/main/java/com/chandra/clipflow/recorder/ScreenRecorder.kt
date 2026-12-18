@@ -12,6 +12,7 @@ import android.os.ParcelFileDescriptor
 import android.view.WindowManager
 import com.chandra.clipflow.core.AudioMode
 import com.chandra.clipflow.core.RecordingConfig
+import java.io.File
 
 /**
  * Capture engine. Everything service-agnostic lives here so it can be swapped for a
@@ -31,6 +32,11 @@ class ScreenRecorder(private val context: Context) : RecorderEngine {
     private var projection: MediaProjection? = null
     private var output: ParcelFileDescriptor? = null
 
+    // Phone-audio path: video-only file + separate AAC file, joined by Mp4Mux when recording stops.
+    private var audio: AudioCapture? = null
+    private var tmpVideo: File? = null
+    private var tmpAudio: File? = null
+
     override fun start(projection: MediaProjection, config: RecordingConfig, output: ParcelFileDescriptor) {
         this.projection = projection
         this.output = output
@@ -41,7 +47,12 @@ class ScreenRecorder(private val context: Context) : RecorderEngine {
             if (config.audio == AudioMode.MIC) setAudioSource(MediaRecorder.AudioSource.MIC)
             setVideoSource(MediaRecorder.VideoSource.SURFACE)
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-            setOutputFile(output.fileDescriptor)
+            if (config.audio.usesInternal) {
+                val stamp = System.nanoTime()
+                tmpVideo = File(context.cacheDir, "cf_video_$stamp.mp4")
+                tmpAudio = File(context.cacheDir, "cf_audio_$stamp.m4a")
+                setOutputFile(tmpVideo!!.absolutePath)
+            } else setOutputFile(output.fileDescriptor)
             setVideoEncoder(MediaRecorder.VideoEncoder.H264)
             if (config.audio == AudioMode.MIC) {
                 setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
@@ -61,19 +72,32 @@ class ScreenRecorder(private val context: Context) : RecorderEngine {
             "ClipFlow", w, h, dpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, r.surface, null, null,
         )
+        if (config.audio.usesInternal) {
+            // If audio can't be opened the recording still works, just without sound.
+            val a = AudioCapture(projection, config.audio.usesMic, true, tmpAudio!!)
+            audio = if (runCatching { a.start() }.isSuccess) a else null
+        }
         r.start()
     }
 
-    override fun pause() { recorder?.pause() }
-    override fun resume() { recorder?.resume() }
+    override fun pause() { recorder?.pause(); audio?.paused = true }
+    override fun resume() { recorder?.resume(); audio?.paused = false }
 
     override fun stop(): Boolean {
-        val ok = runCatching { recorder?.stop() }.isSuccess
+        var ok = runCatching { recorder?.stop() }.isSuccess
         runCatching { recorder?.release() }
+        audio?.stop()
         runCatching { display?.release() }
         runCatching { projection?.stop() }
+        val video = tmpVideo
+        if (video != null) {
+            // Join picture and sound into the real output file.
+            ok = ok && output?.let { Mp4Mux.merge(video, tmpAudio?.takeIf { audio?.hasData == true }, it.fileDescriptor) } == true
+            video.delete(); tmpAudio?.delete()
+        }
         runCatching { output?.close() }
         recorder = null; display = null; projection = null; output = null
+        audio = null; tmpVideo = null; tmpAudio = null
         return ok
     }
 

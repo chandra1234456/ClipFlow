@@ -4,7 +4,10 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.Manifest
 import android.app.Service
+import android.content.pm.PackageManager
+import android.provider.Settings
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -22,7 +25,9 @@ import com.chandra.clipflow.core.RecorderState
 import com.chandra.clipflow.core.RecordingConfig
 import com.chandra.clipflow.core.clampTo
 import com.chandra.clipflow.data.StorageMonitor
+import com.chandra.clipflow.overlay.FaceCam
 import com.chandra.clipflow.overlay.FloatingControls
+import com.chandra.clipflow.overlay.Watermark
 import com.chandra.clipflow.recorder.RecorderEngine
 import com.chandra.clipflow.recorder.ScreenRecorder
 import kotlinx.coroutines.*
@@ -39,6 +44,10 @@ class RecorderService : Service() {
     private val container get() = (application as ClipFlowApp).container
     private lateinit var engine: RecorderEngine
     private var overlay: FloatingControls? = null
+    private var faceCam: FaceCam? = null
+    private var watermark: Watermark? = null
+    private var shake: ShakeDetector? = null
+    private var saving = false
     private var job: Job? = null
     private var outputUri: Uri? = null
 
@@ -71,14 +80,17 @@ class RecorderService : Service() {
     }
 
     private fun begin(intent: Intent) {
-        if (job != null) return
+        if (job != null || saving) return
         val code = intent.getIntExtra(EXTRA_CODE, 0)
         val data: Intent? = intent.getParcelableExtra(EXTRA_DATA)
         if (data == null) { stopSelf(); return }
 
         job = scope.launch {
             // Enforce the plan again here: the UI clamps too, but the service is the last line of defence.
-            val config = container.settings.current().clampTo(container.entitlements.current())
+            var config = container.settings.current().clampTo(container.entitlements.current())
+            // Never ask the system for something the user has not allowed: it would crash the foreground service.
+            if (!granted(Manifest.permission.RECORD_AUDIO)) config = config.copy(audio = AudioMode.NONE)
+            if (!granted(Manifest.permission.CAMERA)) config = config.copy(faceCam = false)
             // startForeground MUST precede getMediaProjection on Android 14+.
             goForeground(config, getString(R.string.get_ready), 0)
 
@@ -92,7 +104,7 @@ class RecorderService : Service() {
             if (projection == null) { fail("Screen capture permission was not granted"); return@launch }
             val name = "ClipFlow_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".mp4"
             val uri = container.recordings.createPending(name)
-            val pfd = uri?.let { contentResolver.openFileDescriptor(it, "w") }
+            val pfd = uri?.let { contentResolver.openFileDescriptor(it, "rw") }
             if (uri == null || pfd == null) { fail("Couldn't create output file"); return@launch }
             outputUri = uri
 
@@ -105,6 +117,11 @@ class RecorderService : Service() {
 
             accumulatedMs = 0; resumedAt = SystemClock.elapsedRealtime(); paused = false
             if (config.floatingControls) overlay = FloatingControls.showIfAllowed(this@RecorderService, container.recorderState)
+            if (Settings.canDrawOverlays(this@RecorderService)) {
+                if (config.faceCam) faceCam = FaceCam(this@RecorderService).also { it.show() }
+                if (config.watermark) watermark = Watermark(this@RecorderService).also { it.show() }
+            }
+            if (config.shakeToStop) shake = ShakeDetector(this@RecorderService) { if (elapsed() > 3_000) finish() }.also { it.start() }
             tick(config)
         }
     }
@@ -126,6 +143,8 @@ class RecorderService : Service() {
         }
     }
 
+    private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+
     private fun elapsed() = accumulatedMs + if (paused) 0 else SystemClock.elapsedRealtime() - resumedAt
 
     private fun pause() {
@@ -138,25 +157,36 @@ class RecorderService : Service() {
         engine.resume(); resumedAt = SystemClock.elapsedRealtime(); paused = false
     }
 
+    private fun dismissOverlays() {
+        overlay?.dismiss(); overlay = null
+        faceCam?.dismiss(); faceCam = null
+        watermark?.dismiss(); watermark = null
+        shake?.stop(); shake = null
+    }
+
     /** Ends the session and saves the file. A non-null [reason] is shown to the user as a notice. */
     private fun finish(reason: String? = null) {
         job?.cancel(); job = null
-        val hadSession = outputUri != null
         container.publish(RecorderState.Saving)
-        overlay?.dismiss(); overlay = null
-        if (hadSession) {
-            val ok = engine.stop()
-            outputUri?.let { if (ok) container.recordings.publish(it) else container.recordings.discard(it) }
-            outputUri = null
+        dismissOverlays()
+        val uri = outputUri; outputUri = null
+        saving = true
+        // Finishing can mean copying the whole video (when phone audio was recorded), so keep it off the main thread.
+        scope.launch {
+            if (uri != null) {
+                val ok = withContext(Dispatchers.IO) { engine.stop() }
+                if (ok) { container.recordings.publish(uri); container.announceSaved(uri) } else container.recordings.discard(uri)
+            }
+            saving = false
+            container.publish(if (reason != null) RecorderState.Stopped(reason) else RecorderState.Idle)
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
         }
-        container.publish(if (reason != null) RecorderState.Stopped(reason) else RecorderState.Idle)
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
     }
 
     private fun fail(msg: String) {
         job = null; outputUri = null
-        overlay?.dismiss(); overlay = null
+        dismissOverlays()
         container.publish(RecorderState.Failed(msg))
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -164,7 +194,7 @@ class RecorderService : Service() {
 
     override fun onDestroy() {
         if (outputUri != null) { engine.stop().also { ok -> outputUri?.let { if (ok) container.recordings.publish(it) else container.recordings.discard(it) } } }
-        overlay?.dismiss()
+        dismissOverlays()
         scope.cancel()
         super.onDestroy()
     }
@@ -173,7 +203,9 @@ class RecorderService : Service() {
 
     private fun goForeground(config: RecordingConfig, text: String, elapsed: Long) {
         var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-        if (config.audio == AudioMode.MIC) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        // Recording phone audio also goes through AudioRecord, which Android treats as microphone use.
+        if (config.audio != AudioMode.NONE) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        if (config.faceCam) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
         androidx.core.app.ServiceCompat.startForeground(this, NOTIF_ID, buildNotification(text, false), type)
     }
 

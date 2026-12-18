@@ -68,7 +68,8 @@ class CaptureConsentActivity : ComponentActivity() {
 
     private fun requestPermissionsThenConsent() {
         val needed = buildList {
-            if (config.audio == AudioMode.MIC && !granted(Manifest.permission.RECORD_AUDIO)) add(Manifest.permission.RECORD_AUDIO)
+            if (config.audio != AudioMode.NONE && !granted(Manifest.permission.RECORD_AUDIO)) add(Manifest.permission.RECORD_AUDIO)
+            if (config.faceCam && !granted(Manifest.permission.CAMERA)) add(Manifest.permission.CAMERA)
             if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) add(Manifest.permission.POST_NOTIFICATIONS)
         }
         if (needed.isEmpty()) askConsent() else perms.launch(needed.toTypedArray())

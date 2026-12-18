@@ -31,7 +31,8 @@ Items marked **[code]** are already implemented in this repo; **[you]** needs yo
 | Add Play Integrity / server-side receipt validation if you sell a lifetime plan at scale | [you] optional |
 
 ## 3. Play Console declarations
-1. **Foreground service types** (App content > Foreground service): declare `mediaProjection` and `microphone`.
+1. **Foreground service types** (App content > Foreground service): declare `mediaProjection`, `microphone` and `camera` (the camera type is only used by the optional face-camera bubble; each type needs its own explanation and short demo video).
+   - Also check the **Permissions declaration** for CAMERA is accurate, and mention phone-audio capture and the face camera in the store description and Data safety notes (nothing is collected or shared).
    Provide a short video showing: tap Record > system capture dialog > notification with Stop > saved video.
 2. **Permissions**
    - `RECORD_AUDIO`: microphone narration in recordings, user-initiated, indicated by the system mic indicator.

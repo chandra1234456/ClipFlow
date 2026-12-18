@@ -45,6 +45,10 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
     fun deleteProfile(name: String) { viewModelScope.launch { c.user.deleteProfile(name) } }
 
     val tipsDismissed: StateFlow<Boolean> = c.user.tipsDismissed.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    /** The recording that was just saved (for the one-tap share card). */
+    val lastSaved: StateFlow<android.net.Uri?> = c.lastSaved
+    fun dismissSaved() = c.announceSaved(null)
+
     fun dismissTips() { viewModelScope.launch { c.user.dismissTips() } }
 
     fun finishOnboarding() { viewModelScope.launch { c.user.completeOnboarding() } }
@@ -107,6 +111,11 @@ class LibraryViewModel(private val c: AppContainer) : ViewModel() {
     fun delete(r: Recording) { viewModelScope.launch { c.recordings.delete(r); refresh() } }
     suspend fun trim(r: Recording, startMs: Long, endMs: Long, name: String): Boolean = c.recordings.trim(r, startMs, endMs, name) { id -> c.user.setKind(id, "TRIMMED") }.also { refresh() }
     suspend fun merge(items: List<Recording>, name: String) = c.recordings.merge(items, name) { id -> c.user.setKind(id, "MERGED") }.also { refresh() }
+    /** Smaller copy for sharing. Returns the new file, or null on failure. */
+    suspend fun compress(r: Recording, level: com.chandra.clipflow.data.VideoCompressor.Level): android.net.Uri? =
+        c.recordings.compress(r, level) { id -> c.user.setKind(id, "COMPRESSED") }.also { refresh() }
+    suspend fun gif(r: Recording, startMs: Long, endMs: Long): android.net.Uri? =
+        com.chandra.clipflow.data.GifExporter.export(c.appContext, r.uri, startMs, endMs)
     fun rename(r: Recording, name: String) { viewModelScope.launch { c.recordings.rename(r, name.trim()); refresh() } }
 }
 

@@ -1,6 +1,7 @@
 package com.chandra.clipflow.data
 
 import android.content.ContentUris
+import java.io.File
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
@@ -71,6 +72,21 @@ class RecordingsRepository(private val context: Context) {
     suspend fun trim(r: Recording, startMs: Long, endMs: Long, name: String, onCreated: suspend (Long) -> Unit = {}): Boolean = withContext(Dispatchers.IO) {
         val dst = createPending(fileName(name, "${r.name.removeSuffix(".mp4")}_trim")) ?: return@withContext false
         if (VideoTrimmer.trim(context, r.uri, dst, startMs, endMs)) { publish(dst); onCreated(ContentUris.parseId(dst)); true } else { discard(dst); false }
+    }
+
+    /** Saves a smaller COPY of [r] (original untouched). Returns the new file's uri, or null if the conversion failed. */
+    suspend fun compress(r: Recording, level: VideoCompressor.Level, onCreated: suspend (Long) -> Unit = {}): Uri? {
+        val tmp = File(context.cacheDir, "cf_compress_${System.nanoTime()}.mp4")
+        if (!VideoCompressor.run(context, r.uri, tmp, level)) { tmp.delete(); return null }
+        return withContext(Dispatchers.IO) {
+            val suffix = if (level == VideoCompressor.Level.SMALL) "_small" else "_medium"
+            val dst = createPending(fileName("", "${r.name.removeSuffix(".mp4")}$suffix")) ?: run { tmp.delete(); return@withContext null }
+            val ok = runCatching {
+                context.contentResolver.openOutputStream(dst)!!.use { out -> tmp.inputStream().use { it.copyTo(out) } }
+            }.isSuccess
+            tmp.delete()
+            if (ok) { publish(dst); onCreated(ContentUris.parseId(dst)); dst } else { discard(dst); null }
+        }
     }
 
     /** Joins [items] in the given order into one new file. The sources are untouched. */

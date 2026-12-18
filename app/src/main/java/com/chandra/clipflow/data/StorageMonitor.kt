@@ -18,7 +18,7 @@ object StorageMonitor {
 
     /** Rough recording time left at [config]'s bitrate (video + ~128 kbps audio), in minutes. */
     fun minutesLeft(freeBytes: Long, config: RecordingConfig): Long {
-        val bytesPerSec = config.bitrateMbps * 125_000L + if (config.audio == AudioMode.MIC) 16_000L else 0L
+        val bytesPerSec = config.bitrateMbps * 125_000L + if (config.audio != AudioMode.NONE) 16_000L else 0L
         return freeBytes / bytesPerSec / 60
     }
 }

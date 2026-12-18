@@ -42,6 +42,7 @@ import com.chandra.clipflow.ui.AppViewModel
 import com.chandra.clipflow.ui.components.ChoiceRow
 import com.chandra.clipflow.ui.components.ProBadge
 import com.chandra.clipflow.ui.components.SectionCard
+import com.chandra.clipflow.ui.components.SwitchRow
 import com.chandra.clipflow.ui.theme.Amber
 import com.chandra.clipflow.ui.theme.Purple
 import com.chandra.clipflow.ui.theme.Rec
@@ -52,12 +53,14 @@ import com.chandra.clipflow.ui.theme.RecDeep
  * Home screen. Idle: hero button + storage + quality + audio.
  * Active: hero shows countdown/timer with pause + stop, everything else hides to stay focused.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun RecordScreen(vm: AppViewModel, onOpenLibrary: () -> Unit, onUpgrade: () -> Unit) {
     val ctx = LocalContext.current
     val state by vm.state.collectAsStateWithLifecycle()
     val config by vm.config.collectAsStateWithLifecycle()
     val plan by vm.plan.collectAsStateWithLifecycle()
+    val saved by vm.lastSaved.collectAsStateWithLifecycle()
 
     var canOverlay by remember { mutableStateOf(Settings.canDrawOverlays(ctx)) }
     var freeBytes by remember { mutableLongStateOf(StorageMonitor.freeBytes()) }
@@ -95,6 +98,7 @@ fun RecordScreen(vm: AppViewModel, onOpenLibrary: () -> Unit, onUpgrade: () -> U
         (state as? RecorderState.Stopped)?.let { Notice(it.reason, error = false) }
 
         if (!state.isActive) {
+            saved?.let { ShareCard(it, onDismiss = { vm.dismissSaved() }) }
             TipsCard(vm)
             StorageCard(freeBytes, config)
 
@@ -103,13 +107,27 @@ fun RecordScreen(vm: AppViewModel, onOpenLibrary: () -> Unit, onUpgrade: () -> U
                 ChoiceRow(Fps.entries, config.fps, { "${it.value} fps" }, locked = { !plan.allows(it) }, onLocked = onUpgrade) { f -> vm.update { it.copy(fps = f) } }
             }
             SectionCard(stringResource(R.string.card_audio), icon = Icons.Rounded.Mic) {
-                ChoiceRow(AudioMode.entries, config.audio, { it.label() }) { a -> vm.update { it.copy(audio = a) } }
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AudioMode.entries.forEach { m ->
+                        FilterChip(selected = config.audio == m, onClick = { vm.update { it.copy(audio = m) } }, label = { Text(m.label()) })
+                    }
+                }
                 Text(
                     stringResource(R.string.audio_note),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (config.floatingControls && !canOverlay) {
+            SectionCard(stringResource(R.string.extras_title), icon = Icons.Rounded.AutoAwesome) {
+                SwitchRow(stringResource(R.string.extra_facecam), stringResource(R.string.extra_facecam_desc), config.faceCam) { v -> vm.update { it.copy(faceCam = v) } }
+                SwitchRow(stringResource(R.string.extra_watermark), stringResource(R.string.extra_watermark_desc), config.watermark) { v -> vm.update { it.copy(watermark = v) } }
+                SwitchRow(stringResource(R.string.extra_shake), stringResource(R.string.extra_shake_desc), config.shakeToStop) { v -> vm.update { it.copy(shakeToStop = v) } }
+                TextButton(onClick = {
+                    runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        .onFailure { android.widget.Toast.makeText(ctx, R.string.extra_taps_hint, android.widget.Toast.LENGTH_LONG).show() }
+                }) { Text(stringResource(R.string.extra_taps)) }
+                Text(stringResource(R.string.extra_taps_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if ((config.floatingControls || config.faceCam || config.watermark) && !canOverlay) {
                 Surface(
                     Modifier.fillMaxWidth().clickable {
                         ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))

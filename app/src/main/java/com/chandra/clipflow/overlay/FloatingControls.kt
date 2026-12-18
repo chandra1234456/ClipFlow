@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -57,6 +58,7 @@ class FloatingControls private constructor(
     ).apply { gravity = Gravity.TOP or Gravity.START; x = 24; y = 240 }
 
     private val view = ComposeView(ctx)
+    private val draw = DrawTools(ctx)
 
     init {
         savedState.performAttach(); savedState.performRestore(null)
@@ -100,6 +102,7 @@ class FloatingControls private constructor(
                     RecorderService.command(ctx, if (paused) RecorderService.ACTION_RESUME else RecorderService.ACTION_PAUSE)
                 }
                 CircleButton(Icons.Rounded.PhotoCamera) { screenshot() }
+                CircleButton(Icons.Rounded.Edit) { draw.toggle() }
                 CircleButton(Icons.Rounded.Stop, Color(0xFFFF3B4E)) {
                     RecorderService.command(ctx, RecorderService.ACTION_STOP)
                 }
@@ -122,6 +125,7 @@ class FloatingControls private constructor(
     }
 
     fun dismiss() {
+        draw.dismiss()
         registry.currentState = Lifecycle.State.DESTROYED
         runCatching { wm.removeView(view) }
     }

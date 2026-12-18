@@ -46,6 +46,7 @@ import com.chandra.clipflow.ui.LibraryViewModel
 import com.chandra.clipflow.ui.Sort
 import com.chandra.clipflow.ui.theme.Amber
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val thumbCache = LruCache<Long, Bitmap>(60)
@@ -63,6 +64,9 @@ fun LibraryScreen(vm: LibraryViewModel, onOpen: (Recording) -> Unit, onTrim: (Re
     var menuFor by remember { mutableStateOf<Recording?>(null) }
     var renaming by remember { mutableStateOf<Recording?>(null) }
     var deleting by remember { mutableStateOf<Recording?>(null) }
+    var compressFor by remember { mutableStateOf<Recording?>(null) }
+    var working by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
 
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp)) {
@@ -144,12 +148,45 @@ fun LibraryScreen(vm: LibraryViewModel, onOpen: (Recording) -> Unit, onTrim: (Re
                 ActionRow(if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder, stringResource(if (isFav) R.string.act_fav_remove else R.string.act_fav_add), tint = if (isFav) Amber else null) { vm.toggleFavorite(r); menuFor = null }
                 ActionRow(Icons.Rounded.ContentCut, stringResource(R.string.act_trim)) { onTrim(r); menuFor = null }
                 ActionRow(Icons.Rounded.Share, stringResource(R.string.act_share)) { share(ctx, r); menuFor = null }
+                ActionRow(Icons.Rounded.Compress, stringResource(R.string.act_compress)) { compressFor = r; menuFor = null }
                 ActionRow(Icons.Rounded.Edit, stringResource(R.string.act_rename)) { renaming = r; menuFor = null }
                 HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                 ActionRow(Icons.Rounded.Delete, stringResource(R.string.act_delete), destructive = true) { deleting = r; menuFor = null }
             }
         }
     }
+    compressFor?.let { r ->
+        val done = stringResource(R.string.compress_done); val fail = stringResource(R.string.compress_fail)
+        fun run(level: com.chandra.clipflow.data.VideoCompressor.Level) {
+            compressFor = null; working = true
+            scope.launch {
+                val out = vm.compress(r, level)
+                working = false
+                if (out == null) android.widget.Toast.makeText(ctx, fail, android.widget.Toast.LENGTH_LONG).show()
+                else {
+                    android.widget.Toast.makeText(ctx, done, android.widget.Toast.LENGTH_SHORT).show()
+                    val send = Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, out).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    ctx.startActivity(Intent.createChooser(send, null))
+                }
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { compressFor = null }, title = { Text(stringResource(R.string.compress_title)) },
+            text = { Text(stringResource(R.string.compress_body)) },
+            confirmButton = {
+                Row {
+                    TextButton(onClick = { run(com.chandra.clipflow.data.VideoCompressor.Level.SMALL) }) { Text(stringResource(R.string.compress_small)) }
+                    TextButton(onClick = { run(com.chandra.clipflow.data.VideoCompressor.Level.MEDIUM) }) { Text(stringResource(R.string.compress_medium)) }
+                }
+            },
+            dismissButton = { TextButton(onClick = { compressFor = null }) { Text(stringResource(R.string.dlg_cancel)) } },
+        )
+    }
+    if (working) AlertDialog(
+        onDismissRequest = {}, confirmButton = {},
+        title = { Text(stringResource(R.string.compress_working)) },
+        text = { LinearProgressIndicator(Modifier.fillMaxWidth()) },
+    )
     renaming?.let { r ->
         var text by remember(r.id) { mutableStateOf(r.name.removeSuffix(".mp4")) }
         AlertDialog(

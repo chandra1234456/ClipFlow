@@ -52,7 +52,7 @@ currently unlocked; a Free/Premium split is built in but switched off (see [Mone
 | Resolution | up to 1080p | up to 4K* |
 | Frame rate | 30 fps | 30 / 60 fps* |
 | Bitrate | 2–12 Mbps | 2–40 Mbps |
-| Microphone audio | ✅ | ✅ |
+| Audio: none, microphone, **phone (internal) audio**, or both (Android 10+) | ✅ | ✅ |
 | Pause / resume / stop | ✅ | ✅ |
 | Countdown (off / 3 / 5 / 10 s) and auto-stop timer | ✅ | ✅ |
 | Notification with Pause and Stop | ✅ | ✅ |
@@ -67,6 +67,11 @@ currently unlocked; a Free/Premium split is built in but switched off (see [Mone
 | **Home-screen widget** and **long-press app shortcut** to start recording | ✅ | ✅ |
 | **Screenshot button** on the floating pill (opt-in accessibility service) | ✅ | ✅ |
 | **Area screenshot**: Settings switch shows a floating button; drag a box over the area and capture it (Android 11+, same accessibility service) | ✅ | ✅ |
+| **Face camera** bubble (front camera, drag and resize, recorded with the screen) | ✅ | ✅ |
+| **Draw on screen** with pen and highlighter from the floating pill | ✅ | ✅ |
+| Optional **"Made with ClipFlow"** mark (off by default) and **shake to stop** | ✅ | ✅ |
+| **Share card** after each recording: WhatsApp, YouTube, Instagram or any app | ✅ | ✅ |
+| **Save as GIF** from the Trim screen (up to 12 s) and **Compress and share** (480p / 720p copy) | ✅ | ✅ |
 | **Languages:** English, Hindi, Telugu, Kannada, Tamil, Malayalam | ✅ | ✅ |
 | **Fonts:** System, Inter, Nunito, Montserrat, Open Sans (bundled, open-source) | ✅ | ✅ |
 | **Before you record** checklist (permissions, protected-app and Do-Not-Disturb tips) | ✅ | ✅ |

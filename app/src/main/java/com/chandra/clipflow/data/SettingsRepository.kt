@@ -26,6 +26,9 @@ class SettingsRepository(private val context: Context) {
         val font = stringPreferencesKey("font")
         val autoStop = intPreferencesKey("autostop")
         val entireScreen = booleanPreferencesKey("entire_screen")
+        val faceCam = booleanPreferencesKey("face_cam")
+        val watermark = booleanPreferencesKey("watermark")
+        val shake = booleanPreferencesKey("shake_stop")
     }
 
     val config: Flow<RecordingConfig> = context.store.data.map { it.toConfig() }
@@ -45,6 +48,9 @@ class SettingsRepository(private val context: Context) {
             p[K.font] = n.font.name
             p[K.autoStop] = n.autoStopMinutes
             p[K.entireScreen] = n.entireScreenOnly
+            p[K.faceCam] = n.faceCam
+            p[K.watermark] = n.watermark
+            p[K.shake] = n.shakeToStop
         }
     }
 
@@ -61,6 +67,9 @@ class SettingsRepository(private val context: Context) {
             font = enumOr(this[K.font], d.font),
             autoStopMinutes = this[K.autoStop] ?: d.autoStopMinutes,
             entireScreenOnly = this[K.entireScreen] ?: d.entireScreenOnly,
+            faceCam = this[K.faceCam] ?: d.faceCam,
+            watermark = this[K.watermark] ?: d.watermark,
+            shakeToStop = this[K.shake] ?: d.shakeToStop,
         )
     }
 

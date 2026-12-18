@@ -7,7 +7,12 @@ enum class Resolution(val label: String, val height: Int) {
 
 enum class Fps(val value: Int) { F30(30), F60(60) }
 
-enum class AudioMode(val label: String) { NONE("No audio"), MIC("Microphone") }
+enum class AudioMode(val label: String) { NONE("No audio"), MIC("Microphone"), INTERNAL("Phone audio"), BOTH("Phone audio + mic");
+    /** True when the microphone is part of the mix. */
+    val usesMic get() = this == MIC || this == BOTH
+    /** True when sound played by the phone is captured (needs the AudioRecord pipeline, Android 10+). */
+    val usesInternal get() = this == INTERNAL || this == BOTH
+}
 
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
@@ -33,6 +38,12 @@ data class RecordingConfig(
     val autoStopMinutes: Int = 0,
     /** Android 14+: skip the system's "Share one app" picker and capture the whole screen. */
     val entireScreenOnly: Boolean = true,
+    /** Small front-camera bubble over the recording (needs CAMERA + overlay permission). */
+    val faceCam: Boolean = false,
+    /** Optional "Made with ClipFlow" mark burned into the recording. Off by default. */
+    val watermark: Boolean = false,
+    /** Shake the phone to stop recording. */
+    val shakeToStop: Boolean = false,
 )
 
 /** Single source of truth for what the recorder is doing. Observed by UI, notification, tile and overlay. */
